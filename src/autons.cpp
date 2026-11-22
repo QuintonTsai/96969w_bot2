@@ -1,5 +1,6 @@
 #include "autons.hpp"
 #include "auton_helpers.hpp"
+#include "claw.hpp"
 #include "robot.hpp"
 #include <atomic>
 
@@ -13,6 +14,7 @@ void right_autonomous() {
 	auton_start();
 	float target_heading = 0;
 
+	
 	// example, replace with the real route:
 	// driveRelative(target_heading, 50, 1500);
 	// chassis.waitUntilDone();
@@ -25,6 +27,43 @@ void right_autonomous() {
 void left_autonomous() {
 	auton_start();
 	float target_heading = 0;
+	// raise the lift 40 degrees from where it is; move_relative doesn't wait, so give it a moment to get there
+	lift_mg.move_relative(50, 100);
+	pros::delay(200);
+	driveRelative(target_heading, -30, 1200);
+	pros::delay(200);
+	lift_mg.move_relative(-40, 100);
+	pros::delay(500);
+	// the claw starts closed; open it
+	claw_set_closed(false);
+	lift_mg.move_relative(-10, 100);
+	driveRelative(target_heading, 15, 700);
+	chassis.waitUntilDone();
+	// turn right 90 degrees
+	target_heading += 90;
+	chassis.turnToHeading(target_heading, 1000);
+	chassis.waitUntilDone();
+	driveRelative(target_heading, -10, 700);
+	chassis.waitUntilDone();
+	// swing right 30 degrees: the right side stays locked and the left side drives around it
+	target_heading += 50;
+	chassis.swingToHeading(target_heading, lemlib::DriveSide::LEFT, 1000);
+	chassis.waitUntilDone();
+	claw_set_closed(true);
+	pros::delay(100);
+	lift_mg.move_relative(50, 100);
+	target_heading -= 50;
+	chassis.swingToHeading(target_heading, lemlib::DriveSide::LEFT, 1000);
+	chassis.waitUntilDone();
+	driveRelative(target_heading, 30, 1000);
+	target_heading -= 45;
+	chassis.turnToHeading(target_heading, 700);
+	chassis.waitUntilDone();
+	lift_mg.move_relative(50, 100);
+	driveRelative(target_heading, -15, 700);
+	chassis.waitUntilDone();
+	claw_set_closed(false);
+	
 	(void)target_heading;
 }
 
@@ -41,8 +80,8 @@ struct Auton {
 
 // the first entry is selected by default
 const Auton autons[] = {
-	{"Right", right_autonomous},
 	{"Left", left_autonomous},
+	{"Right", right_autonomous},
 	{"None", no_autonomous},
 };
 constexpr int auton_count = sizeof(autons) / sizeof(autons[0]);

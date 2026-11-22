@@ -3,5 +3,8 @@
 // claw driver control, in src/claw.cpp
 // two pistons: ADI port A opens/closes the claw, ADI port B raises/lowers it
 
-// call every opcontrol loop: tap R1 to open/close the claw, X raises it, A lowers it
+// open (false) or close (true) the claw from auton; doesn't bump the lift like R1 does
+void claw_set_closed(bool closed);
+
+// call every opcontrol loop: tap R1 to open/close the claw (closing also bumps the lift up a little), X raises it, A lowers it
 void claw_update();

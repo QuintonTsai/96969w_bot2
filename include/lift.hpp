@@ -9,5 +9,9 @@ void lift_init();
 // set the lift's current position as the bottom (the down limit); only call it with the lift all the way down
 void lift_zero();
 
-// call every opcontrol loop: L2 drives the lift up, L1 lets it fall by gravity (coast) until the down limit, neither (or both) holds it
+// raise the lift a little off the bottom (LIFT_BUMP_HEIGHT) so the claw pin doesn't scrape the ground
+// does nothing if the lift is already higher than that; pressing L1 or L2 cancels it
+void lift_bump();
+
+// call every opcontrol loop: L2 drives the lift up until the up limit, L1 drives it down until the down limit (slowly past it, in case the encoder reset with the lift raised), neither (or both) holds it
 void lift_update();

@@ -6,11 +6,11 @@ pros::Controller master(pros::E_CONTROLLER_MASTER);
 
 // negative port = reversed motor
 pros::MotorGroup left_mg({9, -10}, pros::v5::MotorGears::blue); // TODO ports
-pros::MotorGroup right_mg({-7, 8}, pros::v5::MotorGears::blue); // TODO ports
+pros::MotorGroup right_mg({-20, 8}, pros::v5::MotorGears::blue); // TODO ports
 pros::Imu imu(11);                                               // TODO port
 
 // the two lift motors face each other, so one is reversed; if the lift fights itself, swap which is negative
-pros::MotorGroup lift_mg({13, -14}, pros::v5::MotorGears::green); // TODO ports
+pros::MotorGroup lift_mg({13, -14}, pros::v5::MotorGears::red); // TODO ports
 
 // if R2 spins the intake the wrong way, make the port negative (-15)
 pros::Motor intake_motor(15, pros::v5::MotorGears::green);
@@ -64,6 +64,8 @@ lemlib::ControllerSettings angular_controller(2.12,  // proportional gain (kP)
                                               0);    // maximum acceleration (slew)
 
 // input curve for throttle input during driver control
+// the deadband has to be bigger than the sticks' drift at rest, or the drift gets boosted up to the minimum output
+// and the robot creeps with the sticks let go; check the Sticks line on the brain screen and raise it if needed
 lemlib::ExpoDriveCurve throttle_curve(3,      // joystick deadband out of 127
                                       10,     // minimum output where drivetrain will move out of 127
                                       1.019); // expo curve gain
