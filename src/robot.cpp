@@ -6,7 +6,7 @@ pros::Controller master(pros::E_CONTROLLER_MASTER);
 
 // negative port = reversed motor
 pros::MotorGroup left_mg({9, -10}, pros::v5::MotorGears::blue); // TODO ports
-pros::MotorGroup right_mg({-20, 8}, pros::v5::MotorGears::blue); // TODO ports
+pros::MotorGroup right_mg({-20, 19}, pros::v5::MotorGears::blue); // TODO ports
 pros::Imu imu(11);                                               // TODO port
 
 // the two lift motors face each other, so one is reversed; if the lift fights itself, swap which is negative
@@ -50,7 +50,7 @@ lemlib::ControllerSettings lateral_controller(8.2, // proportional gain (kP)
                                               1,   // small error range, in inches
                                               100, // small error range timeout, in ms
                                               3,   // large error range, in inches
-                                              500, // large error range timeout, in ms
+                                              200, // large error range timeout, in ms
                                               20); // maximum acceleration (slew)
 
 lemlib::ControllerSettings angular_controller(2.12,  // proportional gain (kP)
@@ -60,7 +60,7 @@ lemlib::ControllerSettings angular_controller(2.12,  // proportional gain (kP)
                                               1,     // small error range, in degrees
                                               100,   // small error range timeout, in ms
                                               3,     // large error range, in degrees
-                                              500,   // large error range timeout, in ms
+                                              200,   // large error range timeout, in ms
                                               0);    // maximum acceleration (slew)
 
 // input curve for throttle input during driver control
