@@ -5,15 +5,15 @@
 pros::Controller master(pros::E_CONTROLLER_MASTER);
 
 // negative port = reversed motor
-pros::MotorGroup left_mg({9, -10}, pros::v5::MotorGears::blue); // TODO ports
-pros::MotorGroup right_mg({-20, 19}, pros::v5::MotorGears::blue); // TODO ports
-pros::Imu imu(11);                                               // TODO port
+pros::MotorGroup right_mg({19, -20}, pros::v5::MotorGears::blue); // TODO ports
+pros::MotorGroup left_mg({-17, 18}, pros::v5::MotorGears::blue); // TODO ports
+pros::Imu imu(10);                                               // TODO port
 
 // the two lift motors face each other, so one is reversed; if the lift fights itself, swap which is negative
-pros::MotorGroup lift_mg({13, -14}, pros::v5::MotorGears::red); // TODO ports
+pros::MotorGroup lift_mg({11, -12}, pros::v5::MotorGears::red); // TODO ports
 
 // if R2 spins the intake the wrong way, make the port negative (-15)
-pros::Motor intake_motor(15, pros::v5::MotorGears::green);
+pros::Motor intake_motor(13, pros::v5::MotorGears::green);
 
 // claw pistons on the brain's 3-wire (ADI) ports
 pros::adi::DigitalOut claw_grip('A');  // opens/closes the claw
@@ -27,8 +27,8 @@ lemlib::Drivetrain drivetrain(&left_mg, &right_mg,
 
 // tracking wheels on rotation sensors; a negative port reverses the sensor
 // if X/Y on the brain screen counts the wrong way when you push the robot, negate that port
-pros::Rotation vertical_rotation(6);    // front (forward/back) tracking wheel
-pros::Rotation horizontal_rotation(12); // sideways tracking wheel
+pros::Rotation vertical_rotation(15);    // front (forward/back) tracking wheel
+pros::Rotation horizontal_rotation(16); // sideways tracking wheel
 
 // offset = distance from the tracking center (center of rotation) to the wheel, in inches
 // vertical wheel: + if right of center, - if left; horizontal wheel: + if in front of center, - if behind
