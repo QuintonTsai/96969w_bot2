@@ -73,9 +73,13 @@ void opcontrol() {
 		// R2 held spins the intake, released stops it
 		if (master.get_digital(DIGITAL_R2)) {
 			intake_motor.move(127);
-		} else {
+		} else if (master.get_digital(DIGITAL_UP)) {
+			intake_motor.move(-127);
+		}
+		else {
 			intake_motor.brake();
 		}
+
 
 		pros::delay(20);
 	}

@@ -13,5 +13,5 @@ void lift_zero();
 // does nothing if the lift is already higher than that; pressing L1 or L2 cancels it
 void lift_bump();
 
-// call every opcontrol loop: L2 drives the lift up until the up limit, L1 drives it down until the down limit (slowly past it, in case the encoder reset with the lift raised), neither (or both) holds it
+// call every opcontrol loop: L2 drives the lift up until the up limit, L1 drives it down until the down limit, slowing down near the bottom (and slowly past it, in case the encoder reset with the lift raised), neither (or both) holds it
 void lift_update();
