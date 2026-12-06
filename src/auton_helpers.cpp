@@ -1,4 +1,5 @@
 #include "auton_helpers.hpp"
+#include "claw.hpp"
 #include "lift.hpp"
 #include "robot.hpp"
 #include <cmath>
@@ -9,6 +10,8 @@ void auton_start() {
 	right_mg.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 	// the lift starts every match all the way down, so this corrects a zero taken with it raised
 	lift_zero();
+	// every auton starts with the claw closed; claw_set_closed also tells the R1 toggle, so driver control stays in sync
+	claw_set_closed(true);
 }
 
 // LemLib heading is clockwise from +Y, so forward is (sin, cos) and right is (cos, -sin)

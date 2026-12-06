@@ -2,7 +2,7 @@
 
 #include "lemlib/api.hpp"
 
-// call at the start of every auton routine: zeroes the pose and sets the drive to hold, so each motion
+// call at the start of every auton routine: zeroes the pose, closes the claw and sets the drive to hold, so each motion
 // stops where LemLib ends it instead of coasting into the next one
 // also re-zero any mechanism sensors here; a zero taken in initialize() is off if the program was
 // started with a mechanism raised

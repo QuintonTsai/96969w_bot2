@@ -10,7 +10,7 @@ static bool claw_grip_extended = false;
 constexpr bool CLAW_RAISED = false;
 
 // which grip piston state closes the claw; if the lift bumps up when the claw opens instead, flip this
-constexpr bool CLAW_CLOSED = true;
+constexpr bool CLAW_CLOSED = false;
 
 void claw_set_closed(bool closed) {
 	// goes through claw_grip_extended so the R1 toggle in driver control picks up where auton left it

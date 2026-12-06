@@ -9,6 +9,11 @@ void lift_init();
 // set the lift's current position as the bottom (the down limit); only call it with the lift all the way down
 void lift_zero();
 
+// for auton: drive the lift down until the motor stops turning, then take that as the bottom (zero) and hold it there
+// waits until it's done (normally well under a second, at most LIFT_HOME_TIMEOUT); returns false if it timed out
+// without stopping, in which case the zero is left alone
+bool lift_home();
+
 // raise the lift a little off the bottom (LIFT_BUMP_HEIGHT) so the claw pin doesn't scrape the ground
 // does nothing if the lift is already higher than that; pressing L1 or L2 cancels it
 void lift_bump();
