@@ -45,7 +45,7 @@ void left_autonomous() {
 	driveRelative(target_heading, 7.5, 700);
 	chassis.waitUntilDone();
 	// swing right 30 degrees: the right side stays locked and the left side drives around it
-	target_heading += 55;
+	target_heading += 62;
 	chassis.swingToHeading(target_heading, lemlib::DriveSide::RIGHT, 700);
 	chassis.waitUntilDone();
 	claw_set_closed(true);
@@ -68,10 +68,10 @@ void left_autonomous() {
 	chassis.turnToHeading(target_heading, 700);
 	chassis.waitUntilDone();
 	driveRelative(target_heading, 48, 700);
-	target_heading -= 25;
+	target_heading -= 30;
 	chassis.swingToHeading(target_heading, lemlib::DriveSide::LEFT, 700);
 	chassis.waitUntilDone();
-	driveRelative(target_heading, 5, 700);
+	driveRelative(target_heading, 10, 700);
 	claw_set_closed(true);
 	
 	
