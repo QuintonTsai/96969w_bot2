@@ -15,6 +15,10 @@ pros::MotorGroup lift_mg({11, -12}, pros::v5::MotorGears::red); // TODO ports
 // if R2 spins the intake the wrong way, make the port negative (-15)
 pros::Motor intake_motor(13, pros::v5::MotorGears::green);
 
+// the active; if LEFT spins it the wrong way, make the port negative (-2)
+// TODO cartridge: green (200 rpm) assumed, change to red/blue if that's what's in it
+pros::Motor active_motor(-2, pros::v5::MotorGears::green);
+
 // claw pistons on the brain's 3-wire (ADI) ports
 pros::adi::DigitalOut claw_grip('A');  // opens/closes the claw
 pros::adi::DigitalOut claw_raise('B'); // raises/lowers the claw

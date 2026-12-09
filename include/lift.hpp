@@ -18,5 +18,12 @@ bool lift_home();
 // does nothing if the lift is already higher than that; pressing L1 or L2 cancels it
 void lift_bump();
 
-// call every opcontrol loop: L2 drives the lift up until the up limit, L1 drives it down until the down limit, slowing down near the bottom (and slowly past it, in case the encoder reset with the lift raised), neither (or both) holds it
+// place the pin in the claw on a stack: lowers the lift, opens the claw when the lift briefly gets stuck (the pin
+// landing on the stack), then keeps going to the bottom and zeroes it there like lift_home()
+// waits until it's done; returns true if the claw opened and the lift made it to the bottom, false if it timed out
+// (the lift never got stuck, so the claw stays closed) or was cancelled. In driver control B runs it
+bool lift_place_pin();
+
+// call every opcontrol loop: tap B to run lift_place_pin() in the background (tap B again, L1 or L2 cancels it),
+// tap UP to send the lift to LIFT_UP_BUTTON_HEIGHT (18 deg), L2 drives the lift up until the up limit, L1 drives it down until the down limit, slowing down near the bottom (and slowly past it, in case the encoder reset with the lift raised), neither (or both) holds it
 void lift_update();

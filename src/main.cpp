@@ -56,6 +56,9 @@ void opcontrol() {
 	left_mg.set_brake_mode(pros::E_MOTOR_BRAKE_BRAKE);
 	right_mg.set_brake_mode(pros::E_MOTOR_BRAKE_BRAKE);
 
+	// whether the active is spinning; LEFT toggles it
+	bool active_on = false;
+
 	while (true) {
 		// arcade: left stick forward/back, right stick turns
 		// negated so pushing the stick forward drives the robot the other way (forward and back swapped)
@@ -70,14 +73,24 @@ void opcontrol() {
 		lift_update();
 		claw_update();
 
-		// R2 held spins the intake, released stops it
+		// R2 held spins the intake, DOWN held reverses it, neither stops it
 		if (master.get_digital(DIGITAL_R2)) {
 			intake_motor.move(127);
-		} else if (master.get_digital(DIGITAL_UP)) {
+		} else if (master.get_digital(DIGITAL_DOWN)) {
 			intake_motor.move(-127);
 		}
 		else {
 			intake_motor.brake();
+		}
+
+		// tap LEFT to start the active, tap it again to stop it
+		if (master.get_digital_new_press(DIGITAL_LEFT)) {
+			active_on = !active_on;
+		}
+		if (active_on) {
+			active_motor.move(127);
+		} else {
+			active_motor.brake();
 		}
 
 

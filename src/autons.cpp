@@ -33,23 +33,19 @@ void left_autonomous() {
 	chassis.waitUntilDone(); 
 	lift_mg.move_relative(40, 100);
 	pros::delay(200);
-	driveRelative(target_heading, 10, 1200);
+	driveRelative(target_heading, 6, 1200);
 	chassis.waitUntilDone();
-	lift_home();
-	pros::delay(200);
-	// the claw starts closed; open it
-	claw_set_closed(false);
-	pros::delay(100);
-	driveRelative(target_heading, -12, 700);
+	lift_place_pin();
+	driveRelative(target_heading, -5, 700);
 	chassis.waitUntilDone();
 	// turn right 90 degrees
-	target_heading += 90;
+	target_heading += 80;
 	chassis.turnToHeading(target_heading, 1000);
 	chassis.waitUntilDone();
-	driveRelative(target_heading, 10, 700);
+	driveRelative(target_heading, 7.5, 700);
 	chassis.waitUntilDone();
 	// swing right 30 degrees: the right side stays locked and the left side drives around it
-	target_heading += 45;
+	target_heading += 55;
 	chassis.swingToHeading(target_heading, lemlib::DriveSide::RIGHT, 700);
 	chassis.waitUntilDone();
 	claw_set_closed(true);
@@ -64,16 +60,19 @@ void left_autonomous() {
 	chassis.waitUntilDone();
 	lift_mg.move_relative(40, 100);
 	pros::delay(200);
-	driveRelative(target_heading, 15, 700);
+	driveRelative(target_heading, 10, 700);
 	chassis.waitUntilDone();
-	claw_set_closed(false);
-	lift_mg.move_relative(-80, 100);
+	lift_place_pin();
 	driveRelative(target_heading, -37, 700);
 	target_heading += 150;
 	chassis.turnToHeading(target_heading, 700);
 	chassis.waitUntilDone();
-	driveRelative(target_heading, 37, 700);
-	
+	driveRelative(target_heading, 48, 700);
+	target_heading -= 25;
+	chassis.swingToHeading(target_heading, lemlib::DriveSide::LEFT, 700);
+	chassis.waitUntilDone();
+	driveRelative(target_heading, 5, 700);
+	claw_set_closed(true);
 	
 	
 	(void)target_heading;
