@@ -28,36 +28,47 @@ void right_autonomous() {
 void left_autonomous() {
 	auton_start();
 	float target_heading = 0;
-	// raise the lift 40 degrees from where it is; move_relative doesn't wait, so give it a moment to get there
 	
-	driveRelative(target_heading, 10, 450);
-	chassis.waitUntilDone(); 
-	lift_mg.move_relative(40, 100);
-	driveRelative(target_heading, 6, 400);
+	claw_set_raised(true);
+	// waits up to 1500 ms to get up there, since lift_home would cancel it
+	lift_move_by(120, 1500);
+	lift_home();
+	pros::delay(100);
+	lift_move_by(30, 0, 5);
+	driveRelative(target_heading, 7, 500, 127, 127);
+	target_heading += 52.5;
+	chassis.turnToHeading(target_heading, 600);
+	chassis.waitUntilDone();
+	lift_move_by(50);
+	driveRelative(target_heading, 18, 400);
 	chassis.waitUntilDone();
 	lift_place_pin();
 	driveRelative(target_heading, -5, 400);
 	// turn right 90 degrees
-	target_heading += 80;
+	target_heading += 70;
 	chassis.turnToHeading(target_heading, 600);
 	chassis.waitUntilDone();
-	driveRelative(target_heading,7.75, 450);
-	// swing right 30 degrees: the right side stays locked and the left side drives around it
-	target_heading += 80;
-	chassis.swingToHeading(target_heading, lemlib::DriveSide::RIGHT, 800);
-	chassis.waitUntilDone();
+	// end 13 cm forward and 7 cm right, facing 50 degrees further right; waits until it's done
+	target_heading += 45;
+	curveTo(target_heading, 20, 5, 1500);
 	claw_set_closed(true);
 	pros::delay(100);
-	lift_mg.move_relative(40, 100);
-	target_heading -= 70;
-	chassis.swingToHeading(target_heading, lemlib::DriveSide::RIGHT, 750);
+	lift_move_by(40);
+	target_heading -= 120;
+	curveTo(target_heading, -5, 20, 1000);
+	lift_move_by(35);
+	driveRelative(target_heading, 22, 500);
 	chassis.waitUntilDone();
+	lift_place_pin();
+	pros::delay(100);
+	
+	/*
 	driveRelative(target_heading, -35, 650);
 	target_heading -= 45;
 	chassis.turnToHeading(target_heading, 450);
-	lift_mg.move_relative(30, 100);
+	lift_move_by(4);
 	chassis.waitUntilDone();
-	driveRelative(target_heading, 10, 400);
+	driveRelative(target_heading, 12, 400);
 	chassis.waitUntilDone();
 	claw_set_closed(false);
 	pros::delay(100);
@@ -73,7 +84,7 @@ void left_autonomous() {
 	driveRelative(target_heading, 10, 450);
 	chassis.waitUntilDone();
 	claw_set_closed(true);
-	
+	*/
 	
 	
 	(void)target_heading;

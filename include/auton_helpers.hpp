@@ -15,3 +15,29 @@ lemlib::Pose relativePose(float heading_deg, float forward_cm, float right_cm, f
 // drive straight along heading_deg; distances in cm, negative distance drives backward
 // lower min_speed for a precise stop, keep it high to exit early at speed and flow into the next move
 void driveRelative(float heading_deg, float distance_cm, int timeout, float max_speed = 127, float min_speed = 100);
+
+// drive one curved path to a spot forward_cm ahead and right_cm to the right of where the robot is now (negative
+// right_cm is left), ending up facing heading_deg (like turnToHeading); distances in cm
+// forward/right are measured from the way the robot is actually facing when this is called
+// lead shapes the curve: 0 heads straight at the spot and turns at the end, bigger values swing out wider (0.3-0.7)
+// min_speed defaults to 0 so it settles on the spot, e.g. to grab something there; raise it to flow into the next move
+void curveRelative(float heading_deg, float forward_cm, float right_cm, int timeout, float lead = 0.5,
+                   float max_speed = 127, float min_speed = 0);
+
+// drive along a circle of radius_cm (measured to the robot's center) until the robot faces heading_deg; turns right if
+// heading_deg is clockwise of where it's facing now, left otherwise; unlike curveRelative it curves the whole way, but
+// where it ends up is set by the radius and heading, not picked directly
+// forwards = true drives the same way as a positive driveRelative; slows down near the end so it doesn't overshoot
+// waits until it's done (like lift_home), so no chassis.waitUntilDone() is needed after it
+void arcTurn(float heading_deg, float radius_cm, int timeout, bool forwards = true, float max_speed = 100);
+
+// end up at a spot forward_cm ahead and right_cm to the right of where the robot is now (negative right_cm is left;
+// forward/right measured from the way it's facing when this is called), facing heading_deg; distances in cm
+// one arc can't hit a spot and a heading both, so this drives straight first and then arcs (or arcs and then drives
+// straight, if the spot is more to the side than the turn alone reaches), working out the straight part and the radius
+// negative forward_cm drives the whole thing backward
+// right_cm has to be on the side the robot swings toward: the side it's turning toward when driving forward, the
+// opposite side when driving backward (backing up while turning left swings it to the right); if the spot can't be
+// reached that way, it shows a message on brain screen line 6 and doesn't move
+// waits until it's done, so no chassis.waitUntilDone() is needed after it; timeout covers the whole thing
+void curveTo(float heading_deg, float forward_cm, float right_cm, int timeout, float max_speed = 100);

@@ -26,8 +26,8 @@ void initialize() {
 			pros::lcd::print(1, "X: %.1f cm", pose.x * 2.54);
 			pros::lcd::print(2, "Y: %.1f cm", pose.y * 2.54);
 			pros::lcd::print(3, "Theta: %.1f deg", pose.theta);
-			// both lift motors (13, 14), in degrees from the bottom; up should be positive on both
-			pros::lcd::print(4, "Lift: %.0f / %.0f deg", lift_mg.get_position(0), lift_mg.get_position(1));
+			// lift rotation sensor, in degrees from the bottom; up should be positive
+			pros::lcd::print(4, "Lift: %.1f deg", lift_position());
 			// raw drive sticks (left Y, right X); if they aren't 0 with the sticks let go, that's drift
 			pros::lcd::print(5, "Sticks: %d / %d", master.get_analog(ANALOG_LEFT_Y), master.get_analog(ANALOG_RIGHT_X));
 			pros::delay(50);

@@ -1,10 +1,15 @@
 #pragma once
 
+#include <cstdint>
+
 // lift driver control, in src/lift.cpp
 
 // call once in initialize(): sets the lift to hold so it doesn't sag under load when released, and zeroes it
 // the lift must be all the way down when the program starts
 void lift_init();
+
+// where the lift is, in rotation sensor degrees from the bottom (the top is about 145)
+double lift_position();
 
 // set the lift's current position as the bottom (the down limit); only call it with the lift all the way down
 void lift_zero();
@@ -13,6 +18,13 @@ void lift_zero();
 // waits until it's done (normally well under a second, at most LIFT_HOME_TIMEOUT); returns false if it timed out
 // without stopping, in which case the zero is left alone
 bool lift_home();
+
+// move the lift up (positive) or down (negative) by this many sensor degrees from where it is; without a timeout it
+// doesn't wait, so the next lines run while it moves. Use it in auton instead of lift_mg.move_relative()
+// timeout: wait until it gets there or this many ms have passed (then it keeps going in the background); leave it
+// out (0) to not wait at all
+// max_speed: the most power it raises / lowers with, up to 127; it still slows down near the target
+void lift_move_by(double degrees, uint32_t timeout = 0, int max_speed = 100);
 
 // raise the lift a little off the bottom (LIFT_BUMP_HEIGHT) so the claw pin doesn't scrape the ground
 // does nothing if the lift is already higher than that; pressing L1 or L2 cancels it
@@ -25,5 +37,5 @@ void lift_bump();
 bool lift_place_pin();
 
 // call every opcontrol loop: tap B to run lift_place_pin() in the background (tap B again, L1 or L2 cancels it),
-// tap UP to send the lift to LIFT_UP_BUTTON_HEIGHT (18 deg), L2 drives the lift up until the up limit, L1 drives it down until the down limit, slowing down near the bottom (and slowly past it, in case the encoder reset with the lift raised), neither (or both) holds it
+// tap UP to lower the lift to the bottom, zero it, then raise it to LIFT_UP_BUTTON_HEIGHT (B, L1 or L2 cancels it), L2 drives the lift up until the up limit, L1 drives it down until the down limit, slowing down near the bottom (and slowly past it, in case the encoder reset with the lift raised), neither (or both) holds it
 void lift_update();

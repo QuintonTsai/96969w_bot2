@@ -12,6 +12,11 @@ pros::Imu imu(1);                                               // TODO port
 // the two lift motors face each other, so one is reversed; if the lift fights itself, swap which is negative
 pros::MotorGroup lift_mg({11, -12}, pros::v5::MotorGears::red); // TODO ports
 
+// rotation sensor on the lift; lift.cpp reads the lift's position from it instead of the motor encoders, which reset
+// if a motor loses power for a moment. If the Lift sensor reading on the brain screen goes down as the lift goes up,
+// make the port negative (-5)
+pros::Rotation lift_rotation(-5);
+
 // if R2 spins the intake the wrong way, make the port negative (-15)
 pros::Motor intake_motor(13, pros::v5::MotorGears::green);
 
@@ -24,7 +29,7 @@ pros::adi::DigitalOut claw_grip('A');  // opens/closes the claw
 pros::adi::DigitalOut claw_raise('B'); // raises/lowers the claw
 
 lemlib::Drivetrain drivetrain(&left_mg, &right_mg,
-                              11.75,                      // TODO track width, in inches
+                              TRACK_WIDTH_IN,             // track width, set in robot.hpp
                               lemlib::Omniwheel::NEW_325, // TODO wheel size
                               450,                        // TODO wheel rpm after external gearing
                               2);                         // horizontalDrift, 2 for all omnis, 8 with traction wheels

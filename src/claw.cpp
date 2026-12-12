@@ -7,7 +7,7 @@
 static bool claw_grip_extended = false;
 
 // which piston state lifts the claw; if X lowers it and A raises it, change this to false
-constexpr bool CLAW_RAISED = false;
+constexpr bool CLAW_RAISED = true;
 
 // which grip piston state closes the claw; if the lift bumps up when the claw opens instead, flip this
 constexpr bool CLAW_CLOSED = false;
@@ -16,6 +16,10 @@ void claw_set_closed(bool closed) {
 	// goes through claw_grip_extended so the R1 toggle in driver control picks up where auton left it
 	claw_grip_extended = closed ? CLAW_CLOSED : !CLAW_CLOSED;
 	claw_grip.set_value(claw_grip_extended);
+}
+
+void claw_set_raised(bool raised) {
+	claw_raise.set_value(raised ? CLAW_RAISED : !CLAW_RAISED);
 }
 
 void claw_update() {

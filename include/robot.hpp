@@ -8,6 +8,9 @@
 
 extern pros::Controller master;
 
+// distance between the left and right wheels, in inches; used by LemLib (robot.cpp) and arcTurn (auton_helpers.cpp)
+constexpr float TRACK_WIDTH_IN = 11.75; // TODO measure on the new bot
+
 extern pros::MotorGroup left_mg;
 extern pros::MotorGroup right_mg;
 extern pros::Imu imu;
@@ -15,6 +18,7 @@ extern pros::Rotation vertical_rotation;
 extern pros::Rotation horizontal_rotation;
 
 extern pros::MotorGroup lift_mg;
+extern pros::Rotation lift_rotation;
 extern pros::Motor intake_motor;
 extern pros::Motor active_motor;
 extern pros::adi::DigitalOut claw_grip;
