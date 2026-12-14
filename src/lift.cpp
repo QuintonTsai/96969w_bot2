@@ -15,7 +15,7 @@ constexpr double LIFT_DOWN_LIMIT = 0;
 
 // LIFT_UP_LIMIT: the top; L2 stops driving up once the lift reaches this position (measured: 145 degrees)
 // lower it a little if the lift coasts past and hits the top hard
-constexpr double LIFT_UP_LIMIT = 145;
+constexpr double LIFT_UP_LIMIT = 164;
 
 // LIFT_DOWN_SPEED: motor power L1 drives down with while the lift is above the slow zone (or all the way down,
 // when LIFT_SOFT_LANDING is false)

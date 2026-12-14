@@ -39,8 +39,8 @@ void left_autonomous() {
 	target_heading += 52.5;
 	chassis.turnToHeading(target_heading, 600);
 	chassis.waitUntilDone();
-	lift_move_by(50);
-	driveRelative(target_heading, 18, 400);
+	lift_move_by(20);
+	driveRelative(target_heading, 20, 400);
 	chassis.waitUntilDone();
 	lift_place_pin();
 	driveRelative(target_heading, -5, 400);

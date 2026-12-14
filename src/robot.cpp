@@ -18,7 +18,7 @@ pros::MotorGroup lift_mg({11, -12}, pros::v5::MotorGears::red); // TODO ports
 pros::Rotation lift_rotation(-5);
 
 // if R2 spins the intake the wrong way, make the port negative (-15)
-pros::Motor intake_motor(13, pros::v5::MotorGears::green);
+pros::Motor intake_motor(-13, pros::v5::MotorGears::green);
 
 // the active; if LEFT spins it the wrong way, make the port negative (-2)
 // TODO cartridge: green (200 rpm) assumed, change to red/blue if that's what's in it
