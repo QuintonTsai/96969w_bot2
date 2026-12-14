@@ -28,7 +28,7 @@ void right_autonomous() {
 void left_autonomous() {
 	auton_start();
 	float target_heading = 0;
-	
+	//guh?
 	claw_set_raised(true);
 	// waits up to 1500 ms to get up there, since lift_home would cancel it
 	lift_move_by(120, 1500);
