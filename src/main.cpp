@@ -22,7 +22,7 @@ void initialize() {
 	pros::Task pose_display([]() {
 		while (true) {
 			lemlib::Pose pose = chassis.getPose();
-			// LemLib tracks in inches; shown in cm to match driveRelative
+			// LemLib tracks in inches; shown in cm to match driveRelative / driveTo
 			pros::lcd::print(1, "X: %.1f cm", pose.x * 2.54);
 			pros::lcd::print(2, "Y: %.1f cm", pose.y * 2.54);
 			pros::lcd::print(3, "Theta: %.1f deg", pose.theta);

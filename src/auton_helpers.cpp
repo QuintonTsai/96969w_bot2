@@ -26,10 +26,54 @@ lemlib::Pose relativePose(float heading_deg, float forward_cm, float right_cm, f
 	                    heading_deg + turn_deg);
 }
 
-void driveRelative(float heading_deg, float distance_cm, int timeout, float max_speed, float min_speed) {
+void driveRelative(float x_cm, float y_cm, float heading_deg, int timeout, float max_speed, float min_speed) {
+	// LemLib works in inches
+	float x = x_cm / 2.54f;
+	float y = y_cm / 2.54f;
+	// drive forward if the spot is ahead along heading_deg, backward if it's behind
+	lemlib::Pose pose = chassis.getPose();
+	float heading_rad = lemlib::degToRad(heading_deg);
+	bool forwards = (x - pose.x) * std::sin(heading_rad) + (y - pose.y) * std::cos(heading_rad) >= 0;
+	chassis.moveToPose(x, y, heading_deg, timeout,
+	                   {.forwards = forwards, .lead = 0, .maxSpeed = max_speed, .minSpeed = min_speed});
+}
+
+// curveTo's straight parts: drive distance_cm straight along heading_deg from where the robot is (negative backs up)
+static void driveStraight(float heading_deg, float distance_cm, int timeout, float max_speed) {
 	lemlib::Pose target = relativePose(heading_deg, distance_cm, 0, 0);
 	chassis.moveToPose(target.x, target.y, heading_deg, timeout,
-	                   {.forwards = distance_cm >= 0, .lead = 0, .maxSpeed = max_speed, .minSpeed = min_speed});
+	                   {.forwards = distance_cm >= 0, .lead = 0, .maxSpeed = max_speed, .minSpeed = 100});
+}
+
+// the heading the robot faces when it points at (x, y) inches from where it is now (its back, if !forwards)
+static float headingTo(float x, float y, bool forwards) {
+	lemlib::Pose pose = chassis.getPose();
+	// heading is clockwise from +Y, so the way to the spot is atan2(dx, dy); backing up faces the other way
+	float heading = lemlib::radToDeg(std::atan2(x - pose.x, y - pose.y));
+	if (!forwards) {
+		heading += 180;
+	}
+	// LemLib's heading keeps counting past 360 (and arcTurn / curveTo rely on that), so give it as the same direction
+	// within 180 of the way the robot faces now
+	return pose.theta + std::remainder(heading - pose.theta, 360.0f);
+}
+
+float driveTo(float x_cm, float y_cm, int timeout, bool forwards, float max_speed, float min_speed) {
+	// LemLib works in inches
+	float x = x_cm / 2.54f;
+	float y = y_cm / 2.54f;
+	float heading = headingTo(x, y, forwards);
+	chassis.moveToPoint(x, y, timeout, {.forwards = forwards, .maxSpeed = max_speed, .minSpeed = min_speed});
+	return heading;
+}
+
+float turnTo(float x_cm, float y_cm, int timeout, bool forwards, float max_speed) {
+	// LemLib works in inches
+	float x = x_cm / 2.54f;
+	float y = y_cm / 2.54f;
+	float heading = headingTo(x, y, forwards);
+	chassis.turnToPoint(x, y, timeout, {.forwards = forwards, .maxSpeed = (int)max_speed});
+	return heading;
 }
 
 void curveRelative(float heading_deg, float forward_cm, float right_cm, int timeout, float lead, float max_speed,
@@ -138,12 +182,12 @@ void curveTo(float heading_deg, float forward_cm, float right_cm, int timeout, f
 	// v: +1 drives the straight parts forward, -1 backward
 	float v = forwards ? 1 : -1;
 	if (straight_before > 0.5) {
-		driveRelative(start_heading, v * straight_before, straight_time(straight_before), max_speed);
+		driveStraight(start_heading, v * straight_before, straight_time(straight_before), max_speed);
 		chassis.waitUntilDone();
 	}
 	arcTurn(heading_deg, radius, time_left(), forwards, max_speed);
 	if (straight_after > 0.5) {
-		driveRelative(heading_deg, v * straight_after, straight_time(straight_after), max_speed);
+		driveStraight(heading_deg, v * straight_after, straight_time(straight_after), max_speed);
 		chassis.waitUntilDone();
 	}
 }

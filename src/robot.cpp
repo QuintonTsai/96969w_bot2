@@ -28,6 +28,9 @@ pros::Motor active_motor(-2, pros::v5::MotorGears::green);
 pros::adi::DigitalOut claw_grip('A');  // opens/closes the claw
 pros::adi::DigitalOut claw_raise('B'); // raises/lowers the claw
 
+// limit switch the lift presses when it's all the way down
+pros::adi::DigitalIn lift_limit('C');
+
 lemlib::Drivetrain drivetrain(&left_mg, &right_mg,
                               TRACK_WIDTH_IN,             // track width, set in robot.hpp
                               lemlib::Omniwheel::NEW_325, // TODO wheel size
@@ -42,8 +45,8 @@ pros::Rotation horizontal_rotation(15); // sideways tracking wheel
 // offset = distance from the tracking center (center of rotation) to the wheel, in inches
 // vertical wheel: + if right of center, - if left; horizontal wheel: + if in front of center, - if behind
 // 2.25" wheels (no LemLib preset for this size, so the diameter is written directly)
-lemlib::TrackingWheel vertical_tracking_wheel(&vertical_rotation, 2.25, 3.85); // 3.85" right of center
-lemlib::TrackingWheel horizontal_tracking_wheel(&horizontal_rotation, 2.25, 5); // 5" in front of center
+lemlib::TrackingWheel vertical_tracking_wheel(&vertical_rotation, 2.25, -3.5); // 3.5" left of center
+lemlib::TrackingWheel horizontal_tracking_wheel(&horizontal_rotation, 2.25, 0.2); // 0.2" in front of center (measured 3.25, but spin tests say 0.2)
 
 lemlib::OdomSensors sensors(&vertical_tracking_wheel,   // vertical tracking wheel
                             nullptr,                    // no second vertical tracking wheel

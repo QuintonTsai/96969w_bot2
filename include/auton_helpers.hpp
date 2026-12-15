@@ -12,9 +12,25 @@ void auton_start();
 // early-exited motions leave the robot a few degrees off, so callers pass the heading it was aiming for
 lemlib::Pose relativePose(float heading_deg, float forward_cm, float right_cm, float turn_deg);
 
-// drive straight along heading_deg; distances in cm, negative distance drives backward
+// drive straight to the field spot (x_cm, y_cm), ending up facing heading_deg; same X / Y as the brain screen, with
+// (0, 0) where the robot was when auton_start() ran, +Y the way it was facing then and +X to its right
+// drives forward if the spot is ahead along heading_deg and backward if it's behind, so a backup is just a spot behind
 // lower min_speed for a precise stop, keep it high to exit early at speed and flow into the next move
-void driveRelative(float heading_deg, float distance_cm, int timeout, float max_speed = 127, float min_speed = 100);
+void driveRelative(float x_cm, float y_cm, float heading_deg, int timeout, float max_speed = 127,
+                   float min_speed = 100);
+
+// LemLib moveToPoint to the field spot (x_cm, y_cm), the X / Y the brain screen shows; (0, 0) is where the robot was
+// when auton_start() ran, +Y is the way it was facing then and +X is to its right. It steers at the spot the whole way
+// and ends facing however it drove in
+// the rest is moveToPoint's own: forwards = false backs up to the spot, and like it this doesn't wait
+// returns the heading it'll end facing (the way from where it is to the spot, flipped when backing up), within 180 of
+// where it faces now like target_heading, so the next turn can build on it: target_heading = driveTo(...);
+float driveTo(float x_cm, float y_cm, int timeout, bool forwards = true, float max_speed = 127, float min_speed = 0);
+
+// LemLib turnToPoint, in cm like driveTo: turn in place to face the field spot (x_cm, y_cm); forwards = false points the
+// back at it instead. Doesn't wait
+// returns the heading it'll end facing, like driveTo, so: target_heading = turnTo(...);
+float turnTo(float x_cm, float y_cm, int timeout, bool forwards = true, float max_speed = 127);
 
 // drive one curved path to a spot forward_cm ahead and right_cm to the right of where the robot is now (negative
 // right_cm is left), ending up facing heading_deg (like turnToHeading); distances in cm
@@ -27,7 +43,7 @@ void curveRelative(float heading_deg, float forward_cm, float right_cm, int time
 // drive along a circle of radius_cm (measured to the robot's center) until the robot faces heading_deg; turns right if
 // heading_deg is clockwise of where it's facing now, left otherwise; unlike curveRelative it curves the whole way, but
 // where it ends up is set by the radius and heading, not picked directly
-// forwards = true drives the same way as a positive driveRelative; slows down near the end so it doesn't overshoot
+// forwards = true drives forward, false backward; slows down near the end so it doesn't overshoot
 // waits until it's done (like lift_home), so no chassis.waitUntilDone() is needed after it
 void arcTurn(float heading_deg, float radius_cm, int timeout, bool forwards = true, float max_speed = 100);
 

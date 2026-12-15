@@ -14,9 +14,9 @@ double lift_position();
 // set the lift's current position as the bottom (the down limit); only call it with the lift all the way down
 void lift_zero();
 
-// for auton: drive the lift down until the motor stops turning, then take that as the bottom (zero) and hold it there
+// for auton: drive the lift down until it presses the bottom limit switch (port C), zero it there and hold it there
 // waits until it's done (normally well under a second, at most LIFT_HOME_TIMEOUT); returns false if it timed out
-// without stopping, in which case the zero is left alone
+// without reaching the switch, in which case the zero is left alone
 bool lift_home();
 
 // move the lift up (positive) or down (negative) by this many sensor degrees from where it is; without a timeout it
@@ -33,9 +33,10 @@ void lift_bump();
 // place the pin in the claw on a stack: lowers the lift, opens the claw when the lift briefly gets stuck (the pin
 // landing on the stack), then keeps going to the bottom and zeroes it there like lift_home()
 // waits until it's done; returns true if the claw opened and the lift made it to the bottom, false if it timed out
-// (the lift never got stuck, so the claw stays closed) or was cancelled. In driver control B runs it
+// (the lift never got stuck, so the claw stays closed) or was cancelled. B in driver control does the same up to
+// opening the claw, then raises the lift a little instead of going to the bottom
 bool lift_place_pin();
 
-// call every opcontrol loop: tap B to run lift_place_pin() in the background (tap B again, L1 or L2 cancels it),
-// tap UP to lower the lift to the bottom, zero it, then raise it to LIFT_UP_BUTTON_HEIGHT (B, L1 or L2 cancels it), L2 drives the lift up until the up limit, L1 drives it down until the down limit, slowing down near the bottom (and slowly past it, in case the encoder reset with the lift raised), neither (or both) holds it
+// call every opcontrol loop: tap B to place the pin and raise the lift a little in the background (tap B again, L1 or L2 cancels it),
+// tap UP to lower the lift to the bottom, zero it, then raise it to LIFT_UP_BUTTON_HEIGHT (B, L1 or L2 cancels it), L2 drives the lift up until the up limit, L1 drives it down until the bottom limit switch (slowly past the down limit, in case the sensor was zeroed with the lift raised), neither (or both) holds it
 void lift_update();

@@ -9,18 +9,25 @@
 // the lift's whole travel is about 145 degrees. Nothing reads the motor encoders
 // speeds passed to move() are motor power from -127 (full down) to 127 (full up)
 
-// LIFT_DOWN_LIMIT: the bottom; L1 drives down at normal speed until the lift reaches this position
+// the bottom is wherever the limit switch (port C) gets pressed: the lift stops going down there, and the sensor is
+// zeroed every time the switch is pressed
+
+// LIFT_DOWN_LIMIT: L1 drives down at normal speed until the lift reaches this position, then slowly
+// (LIFT_SLOW_DOWN_SPEED) the rest of the way to the switch
 // raise it a little (e.g. 2) if the lift still slams into the bottom from momentum
 constexpr double LIFT_DOWN_LIMIT = 0;
 
 // LIFT_UP_LIMIT: the top; L2 stops driving up once the lift reaches this position (measured: 145 degrees)
 // lower it a little if the lift coasts past and hits the top hard
-constexpr double LIFT_UP_LIMIT = 164;
+constexpr double LIFT_UP_LIMIT = 190;
+
+// LIFT_UP_SPEED: motor power L2 drives up with, 127 is full power
+constexpr int LIFT_UP_SPEED = 127;
 
 // LIFT_DOWN_SPEED: motor power L1 drives down with while the lift is above the slow zone (or all the way down,
 // when LIFT_SOFT_LANDING is false)
 // more negative is faster, -127 is full power
-constexpr int LIFT_DOWN_SPEED = -127;
+constexpr int LIFT_DOWN_SPEED = -80;
 
 // LIFT_SOFT_LANDING: true slows the lift down as it gets near the bottom (the slow zone below);
 // false skips that and L1 drives down at LIFT_DOWN_SPEED the whole way to LIFT_DOWN_LIMIT
@@ -37,25 +44,23 @@ constexpr double LIFT_SLOW_ZONE = 29;
 // if the lift stops short of the bottom, make it more negative; if it lands hard, make it less negative
 constexpr int LIFT_LAND_SPEED = -50;
 
-// LIFT_SLOW_DOWN_SPEED: motor power L1 pushes down with once the sensor says the lift is at or below the bottom
-// normally the lift is resting on the bottom here, so this just presses it down gently; if the zero was taken with
-// the lift raised (the program started with it up), the lift still comes down instead of getting stuck up
+// LIFT_SLOW_DOWN_SPEED: motor power L1 drives down with once the sensor says the lift is at or below LIFT_DOWN_LIMIT
+// but the switch isn't pressed yet; normally that's only the last bit, but if the zero was taken with the lift raised
+// (the program started with it up), the lift still comes down to the switch, which fixes the zero
 constexpr int LIFT_SLOW_DOWN_SPEED = -100;
-// once it's pushing there, it re-zeroes when the lift gets stuck, using the same check as lift_home() (under
-// LIFT_HOME_STALL_DPS for LIFT_HOME_STALL_MS, after LIFT_HOME_SPINUP_MS), so a bad zero fixes itself with L1
-
-// push_start: when L1 started pushing past the bottom, 0 while it isn't
-// still_since: when the lift stopped moving during that push, 0 while it's moving
-static uint32_t push_start = 0;
-static uint32_t still_since = 0;
 
 // LIFT_BUMP_HEIGHT: how high lift_bump() raises the lift when the claw closes, so the claw pin clears the ground
 // raise it if the pin still scrapes, lower it if the lift goes up more than it needs to
 constexpr double LIFT_BUMP_HEIGHT = 25;
 
-// LIFT_UP_BUTTON_HEIGHT: a tap of UP lowers the lift until it's stuck on the bottom, zeroes it there (like
-// lift_home()), then raises it to this height
-constexpr double LIFT_UP_BUTTON_HEIGHT = 25;
+// LIFT_UP_BUTTON_HEIGHT: a tap of UP lowers the lift to the limit switch, zeroes it there (like lift_home()), then
+// raises it to this height
+constexpr double LIFT_UP_BUTTON_HEIGHT = 6;
+// LIFT_UP_BUTTON_SPEED: the most power UP raises with (it still slows down near LIFT_UP_BUTTON_HEIGHT)
+constexpr int LIFT_UP_BUTTON_SPEED = 60;
+// LIFT_UP_BUTTON_DOWN_SPEED: motor power UP lowers to the switch with (lift_home() in auton uses LIFT_HOME_SPEED);
+// less negative is slower, but it has to beat the bands or it times out without reaching the switch
+constexpr int LIFT_UP_BUTTON_DOWN_SPEED = -50;
 
 // lift_go_to() / lift_move_by() drive with a P controller: power = LIFT_GOTO_KP * degrees still to go, capped at
 // LIFT_GOTO_SPEED, so it slows down as it gets close instead of overshooting
@@ -71,31 +76,33 @@ constexpr int LIFT_GOTO_MIN_SPEED = 30;
 // LIFT_GOTO_TOLERANCE: how close to the target a go-to has to get before it's done and the hold brake takes over
 constexpr double LIFT_GOTO_TOLERANCE = 1;
 
-// lift_home() settings, for finding the real bottom in auton when banding keeps the lift from getting all the way down
+// lift_home() settings: it drives the lift down until the limit switch is pressed
 // LIFT_HOME_SPEED: motor power lift_home() pushes down with; strong enough to beat the bands all the way to the bottom
 constexpr int LIFT_HOME_SPEED = -80;
-// LIFT_HOME_STALL_DPS: below this speed (sensor degrees per second) the lift counts as stopped on the bottom
-constexpr double LIFT_HOME_STALL_DPS = 3;
-// LIFT_HOME_STALL_MS: how long it has to stay not moving before that's taken as the bottom
-constexpr uint32_t LIFT_HOME_STALL_MS = 500;
-// LIFT_HOME_SPINUP_MS: ignore the first part of the push; the lift reads 0 speed before it's had time to start moving
-constexpr uint32_t LIFT_HOME_SPINUP_MS = 250;
-// LIFT_HOME_TIMEOUT: give up after this long without finding the bottom, so a jammed lift can't stall the whole auton
+// LIFT_HOME_TIMEOUT: give up after this long without the switch getting pressed, so a jammed lift (or an unplugged
+// switch) can't stall the whole auton
 constexpr uint32_t LIFT_HOME_TIMEOUT = 2000;
 
-// lift_place_pin() settings: it lowers the lift with a pin in the claw, opens the claw when the lift gets stuck on the
-// stack, then keeps going down to the bottom (using lift_home(), so the LIFT_HOME_ settings above cover that part)
+// place settings: lowers the lift with a pin in the claw and opens the claw when the lift gets stuck on the stack; then
+// lift_place_pin() (auton) keeps going down to the bottom (using lift_home(), so the LIFT_HOME_ settings above cover
+// that part), and B (driver control) raises the lift a little (LIFT_PLACE_RAISE) off the pin instead
 // LIFT_PLACE_SPEED: motor power it lowers with until the pin lands; it has to beat the bands, or the lift stops in
 // mid-air, looks stuck, and drops the pin early. If that happens make it more negative; if the pin slams onto the
 // stack, less negative
-constexpr int LIFT_PLACE_SPEED = -70;
+constexpr int LIFT_PLACE_SPEED = -65;
 // LIFT_PLACE_STALL_MS: how long the lift has to stay stuck before the claw opens; raise it if the claw opens on a
 // snag before the pin is on the stack, lower it if it pauses too long on the stack before letting go
 constexpr uint32_t LIFT_PLACE_STALL_MS = 10;
 // LIFT_PLACE_STALL_DPS: below this speed (sensor degrees per second) the lift counts as stuck on the stack
 constexpr double LIFT_PLACE_STALL_DPS = 12;
+// LIFT_PLACE_SPINUP_MS: ignore the first part of the push; the lift reads 0 speed before it's had time to start moving
+constexpr uint32_t LIFT_PLACE_SPINUP_MS = 250;
 // LIFT_PLACE_TIMEOUT: give up after this long without the lift getting stuck; the claw stays closed and the lift holds
 constexpr uint32_t LIFT_PLACE_TIMEOUT = 3000;
+// LIFT_PLACE_OPEN_MS: B only: how long to wait for the claw to open before raising, so it doesn't lift the pin back off
+constexpr uint32_t LIFT_PLACE_OPEN_MS = 100;
+// LIFT_PLACE_RAISE: B only: how many sensor degrees the lift goes up after letting go of the pin
+constexpr double LIFT_PLACE_RAISE = 10;
 
 // going_to: true while the go-to task is moving the lift to goto_target; L1/L2 and the hold brake leave the lift
 // alone until it gets there or a button cancels it
@@ -111,6 +118,11 @@ static std::atomic<int> goto_speed{LIFT_GOTO_SPEED};
 // atomic because in driver control those run in their own task, alongside lift_update()
 static std::atomic<bool> placing{false};
 static std::atomic<bool> lift_cancel{false};
+
+// whether the lift is all the way down, pressing the limit switch
+static bool lift_at_bottom() {
+	return lift_limit.get_value();
+}
 
 double lift_position() {
 	// the sensor reads centidegrees
@@ -138,12 +150,18 @@ void lift_move_by(double degrees, uint32_t timeout, int max_speed) {
 	}
 }
 
-// runs the whole program: while going_to is set, drives the lift toward goto_target, then holds it there
+// runs the whole program: zeroes the lift whenever it's on the switch, and while going_to is set, drives the lift
+// toward goto_target, then holds it there
 static void goto_task() {
 	while (true) {
+		bool at_bottom = lift_at_bottom();
+		if (at_bottom) {
+			lift_zero();
+		}
 		if (going_to) {
 			double error = goto_target - lift_position();
-			if (std::fabs(error) <= LIFT_GOTO_TOLERANCE) {
+			// done once it's there, or if it's going down and already on the switch
+			if (std::fabs(error) <= LIFT_GOTO_TOLERANCE || (error < 0 && at_bottom)) {
 				going_to = false;
 				lift_mg.brake();
 			} else {
@@ -176,7 +194,7 @@ void lift_bump() {
 }
 
 // drive the lift at power until it stops moving (under stall_dps for stall_ms), ignoring the first
-// LIFT_HOME_SPINUP_MS while the motor gets going; waits until then
+// LIFT_PLACE_SPINUP_MS while the motor gets going; waits until then
 // returns true if it stopped, false if it timed out or lift_cancel was set; leaves the motor running either way
 static bool lower_until_stuck(int power, double stall_dps, uint32_t stall_ms, uint32_t timeout) {
 	uint32_t start = pros::millis();
@@ -188,7 +206,7 @@ static bool lower_until_stuck(int power, double stall_dps, uint32_t stall_ms, ui
 	while (!lift_cancel && pros::millis() - start < timeout) {
 		// the sensor reads centidegrees per second
 		bool still = std::fabs(lift_rotation.get_velocity() / 100.0) < stall_dps;
-		if (!still || pros::millis() - start < LIFT_HOME_SPINUP_MS) {
+		if (!still || pros::millis() - start < LIFT_PLACE_SPINUP_MS) {
 			still_since = 0;
 		} else if (still_since == 0) {
 			still_since = pros::millis();
@@ -200,34 +218,63 @@ static bool lower_until_stuck(int power, double stall_dps, uint32_t stall_ms, ui
 	return false;
 }
 
-bool lift_home() {
-	bool found_bottom = lower_until_stuck(LIFT_HOME_SPEED, LIFT_HOME_STALL_DPS, LIFT_HOME_STALL_MS, LIFT_HOME_TIMEOUT);
+// lift_home(), lowering with power instead of LIFT_HOME_SPEED
+static bool home(int power) {
+	uint32_t start = pros::millis();
+	going_to = false;
+	lift_mg.move(power);
+	while (!lift_cancel && !lift_at_bottom() && pros::millis() - start < LIFT_HOME_TIMEOUT) {
+		pros::delay(10);
+	}
+	bool found_bottom = lift_at_bottom();
 
 	// hold where it stopped; the hold brake keeps the bands from pulling it back up
 	lift_mg.brake();
-	// only zero if it really stopped on the bottom; after a timeout the position is unknown, so keep the old zero
+	// only zero if it really reached the switch; after a timeout the position is unknown, so keep the old zero
 	if (found_bottom) {
 		lift_zero();
 	}
 	return found_bottom;
 }
 
-bool lift_place_pin() {
+bool lift_home() {
+	return home(LIFT_HOME_SPEED);
+}
+
+// lower the pin onto the stack and let go of it; then raise_after true raises the lift a little off the pin (B in
+// driver control), false keeps going down to the bottom and zeroes it there (lift_place_pin(), for auton)
+static bool place_pin(bool raise_after) {
 	placing = true;
 	lift_cancel = false;
 	bool done = false;
 
 	// lower until the pin lands on the stack and the lift gets stuck
 	if (lower_until_stuck(LIFT_PLACE_SPEED, LIFT_PLACE_STALL_DPS, LIFT_PLACE_STALL_MS, LIFT_PLACE_TIMEOUT)) {
-		// let go of the pin, and with the claw off it, keep going down to the bottom
+		// let go of the pin
 		claw_set_closed(false);
-		done = lift_home();
+		if (raise_after) {
+			// give the claw time to open before raising, or it lifts the pin back off
+			pros::delay(LIFT_PLACE_OPEN_MS);
+			done = true;
+		} else {
+			// with the claw off it, keep going down to the bottom
+			done = lift_home();
+		}
 	}
 
 	lift_mg.brake();
+	bool cancelled = lift_cancel;
 	lift_cancel = false;
 	placing = false;
+	// after placing, so lift_go_to() doesn't skip it; the go-to task raises it in the background
+	if (raise_after && done && !cancelled) {
+		lift_go_to(lift_position() + LIFT_PLACE_RAISE);
+	}
 	return done;
+}
+
+bool lift_place_pin() {
+	return place_pin(false);
 }
 
 void lift_update() {
@@ -236,25 +283,20 @@ void lift_update() {
 	bool down = master.get_digital(DIGITAL_L1);
 	// pos: where the lift is, in sensor degrees from the bottom
 	double pos = lift_position();
-	// at_bottom / at_top: whether the lift has reached the down / up limit, so L1 / L2 stop driving it further
-	bool at_bottom = pos <= LIFT_DOWN_LIMIT;
+	// at_bottom / at_top: whether the lift is on the switch / has reached the up limit, so L1 / L2 stop driving it
+	bool at_bottom = lift_at_bottom();
 	bool at_top = pos >= LIFT_UP_LIMIT;
 
-	// start the stuck-on-the-bottom check over whenever L1 stops pushing past the bottom
-	if (!(down && !up && at_bottom)) {
-		push_start = 0;
-		still_since = 0;
-	}
-
-	// tap B to run lift_place_pin() in its own task, so driving keeps working while it goes; tap B again to cancel it
+	// tap B to place the pin (then raise the lift a little) in its own task, so driving keeps working while it goes;
+	// tap B again to cancel it
 	if (master.get_digital_new_press(DIGITAL_B)) {
 		if (placing) {
 			lift_cancel = true;
 		} else {
-			// set here, not just in lift_place_pin(), so the lines below leave the lift alone from this loop on
+			// set here, not just in place_pin(), so the lines below leave the lift alone from this loop on
 			placing = true;
 			going_to = false;
-			pros::Task place_task([] { lift_place_pin(); });
+			pros::Task place_task([] { place_pin(true); });
 		}
 	}
 	if (placing) {
@@ -274,10 +316,10 @@ void lift_update() {
 		going_to = false;
 		pros::Task up_task([] {
 			lift_cancel = false;
-			bool found_bottom = lift_home();
+			bool found_bottom = home(LIFT_UP_BUTTON_DOWN_SPEED);
 			// a short pause on the bottom before raising; still counts as running, so B, L1 or L2 can cancel the raise
 			if (found_bottom) {
-				pros::delay(100);
+				pros::delay(300);
 			}
 			// raise only if nothing cancelled it during the pause
 			bool raise = found_bottom && !lift_cancel;
@@ -285,7 +327,7 @@ void lift_update() {
 			placing = false;
 			// if it timed out or was cancelled the zero wasn't reset, so don't trust it to raise to the right height
 			if (raise) {
-				lift_go_to(LIFT_UP_BUTTON_HEIGHT);
+				lift_go_to(LIFT_UP_BUTTON_HEIGHT, LIFT_UP_BUTTON_SPEED);
 			}
 		});
 		return;
@@ -298,32 +340,18 @@ void lift_update() {
 	if (going_to) {
 		// the go-to task is driving it, so leave it alone
 	} else if (up && !down && !at_top) {
-		lift_mg.move(127);
+		lift_mg.move(LIFT_UP_SPEED);
 	} else if (down && !up && !at_bottom) {
-		if (LIFT_SOFT_LANDING && pos < LIFT_SLOW_ZONE) {
+		if (pos <= LIFT_DOWN_LIMIT) {
+			// the sensor says it's down but the switch doesn't, so the zero is off: come down slowly to the switch
+			lift_mg.move(LIFT_SLOW_DOWN_SPEED);
+		} else if (LIFT_SOFT_LANDING && pos < LIFT_SLOW_ZONE) {
 			// t: how much of the slow zone is still left to go, 1 at the top of the zone and 0 at the bottom; the
 			// power is LIFT_DOWN_SPEED at t = 1, LIFT_LAND_SPEED at t = 0, and in between proportionally
 			double t = pos / LIFT_SLOW_ZONE;
 			lift_mg.move(LIFT_LAND_SPEED + (LIFT_DOWN_SPEED - LIFT_LAND_SPEED) * t);
 		} else {
 			lift_mg.move(LIFT_DOWN_SPEED);
-		}
-	} else if (down && !up) {
-		lift_mg.move(LIFT_SLOW_DOWN_SPEED);
-		// re-zero once it's stuck on the bottom, like lift_home()
-		uint32_t now = pros::millis();
-		if (push_start == 0) {
-			push_start = now;
-		}
-		// the sensor reads centidegrees per second
-		bool still = std::fabs(lift_rotation.get_velocity() / 100.0) < LIFT_HOME_STALL_DPS;
-		if (!still || now - push_start < LIFT_HOME_SPINUP_MS) {
-			still_since = 0;
-		} else if (still_since == 0) {
-			still_since = now;
-		} else if (now - still_since >= LIFT_HOME_STALL_MS) {
-			lift_zero();
-			still_since = 0;
 		}
 	} else {
 		// brake() applies the hold brake mode set in lift_init

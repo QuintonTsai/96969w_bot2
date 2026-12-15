@@ -17,7 +17,7 @@ void right_autonomous() {
 
 	
 	// example, replace with the real route:
-	// driveRelative(target_heading, 50, 1500);
+	// driveRelative(0, 50, target_heading, 1500);
 	// chassis.waitUntilDone();
 	// target_heading -= 90;
 	// chassis.turnToHeading(target_heading, 1000);
@@ -31,19 +31,39 @@ void left_autonomous() {
 	//guh?
 	claw_set_raised(true);
 	// waits up to 1500 ms to get up there, since lift_home would cancel it
-	lift_move_by(120, 1500);
+	lift_move_by(60, 1500);
 	lift_home();
+	lift_move_by(20, 400);
+	target_heading = driveTo(35, 20, 1500);
+	chassis.waitUntilDone();
+	lift_place_pin();
 	pros::delay(100);
-	lift_move_by(30, 0, 5);
-	driveRelative(target_heading, 7, 500, 127, 127);
+	target_heading += 60;
+	// left side locked: the right side drives backward and the robot pivots on its left wheels
+	chassis.swingToHeading(target_heading, lemlib::DriveSide::LEFT, 1000);
+	lift_move_by(3, 400);
+	// driveTo works out its heading from where the robot is when it's called, so let the swing finish first
+	chassis.waitUntilDone();
+	target_heading = driveTo(47, -17, 1500);
+	chassis.waitUntilDone();
+	claw_set_closed(true);
+	pros::delay(100);
+	lift_move_by(40, 400);
+	target_heading = turnTo(60, -17, 1000);
+	chassis.waitUntilDone();
+	target_heading = driveTo(47, 15, 1500);
+	chassis.waitUntilDone();
+	lift_place_pin();
+	
+	/*
 	target_heading += 52.5;
 	chassis.turnToHeading(target_heading, 600);
 	chassis.waitUntilDone();
 	lift_move_by(20);
-	driveRelative(target_heading, 20, 400);
+	driveRelative(15.9, 19.2, target_heading, 400);
 	chassis.waitUntilDone();
 	lift_place_pin();
-	driveRelative(target_heading, -5, 400);
+	driveRelative(11.9, 16.1, target_heading, 400);
 	// turn right 90 degrees
 	target_heading += 70;
 	chassis.turnToHeading(target_heading, 600);
@@ -57,31 +77,31 @@ void left_autonomous() {
 	target_heading -= 120;
 	curveTo(target_heading, -5, 20, 1000);
 	lift_move_by(35);
-	driveRelative(target_heading, 22, 500);
+	driveRelative(21.7, 16.6, target_heading, 500);
 	chassis.waitUntilDone();
 	lift_place_pin();
 	pros::delay(100);
-	
+	*/
 	/*
-	driveRelative(target_heading, -35, 650);
+	driveRelative(-4.1, -7.1, target_heading, 650);
 	target_heading -= 45;
 	chassis.turnToHeading(target_heading, 450);
 	lift_move_by(4);
 	chassis.waitUntilDone();
-	driveRelative(target_heading, 12, 400);
+	driveRelative(-3.6, 4.9, target_heading, 400);
 	chassis.waitUntilDone();
 	claw_set_closed(false);
 	pros::delay(100);
-	driveRelative(target_heading, -37, 650);
+	driveRelative(-5.2, -32.0, target_heading, 650);
 	lift_home();
 	target_heading += 140;
 	chassis.turnToHeading(target_heading, 850);
 	chassis.waitUntilDone();
-	driveRelative(target_heading, 48, 750);
+	driveRelative(24.0, -70.1, target_heading, 750);
 	target_heading -= 30;
 	chassis.swingToHeading(target_heading, lemlib::DriveSide::LEFT, 450);
 	chassis.waitUntilDone();
-	driveRelative(target_heading, 10, 450);
+	driveRelative(39.4, -78.6, target_heading, 450);
 	chassis.waitUntilDone();
 	claw_set_closed(true);
 	*/

@@ -19,6 +19,7 @@ extern pros::Rotation horizontal_rotation;
 
 extern pros::MotorGroup lift_mg;
 extern pros::Rotation lift_rotation;
+extern pros::adi::DigitalIn lift_limit;
 extern pros::Motor intake_motor;
 extern pros::Motor active_motor;
 extern pros::adi::DigitalOut claw_grip;
