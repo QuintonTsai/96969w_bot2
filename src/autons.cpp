@@ -14,14 +14,32 @@
 void right_autonomous() {
 	auton_start();
 	float target_heading = 0;
+	claw_set_raised(true);
+	// waits up to 1500 ms to get up there, since lift_home would cancel it
+	lift_move_by(60, 1500);
+	lift_home();
+	lift_move_by(10, 400);
+	target_heading = driveTo(-26, 17, 1500);
+	chassis.waitUntilDone();
+	lift_place_pin();
+	pros::delay(100);
+	target_heading -= 60;
+	// right side locked: the left side drives backward and the robot pivots on its right wheels
+	chassis.swingToHeading(target_heading, lemlib::DriveSide::RIGHT, 1000);
+	lift_move_by(3, 400);
+	// driveTo works out its heading from where the robot is when it's called, so let the swing finish first
+	chassis.waitUntilDone();
+	target_heading = driveTo(-47, -17, 1500);
+	chassis.waitUntilDone();
+	claw_set_closed(true);
+	pros::delay(100);
+	lift_move_by(40, 400);
+	target_heading = turnTo(-60, -17, 1000);
+	chassis.waitUntilDone();
+	target_heading = driveTo(-47, 15, 1500);
+	chassis.waitUntilDone();
+	lift_place_pin();
 
-	
-	// example, replace with the real route:
-	// driveRelative(0, 50, target_heading, 1500);
-	// chassis.waitUntilDone();
-	// target_heading -= 90;
-	// chassis.turnToHeading(target_heading, 1000);
-	// chassis.waitUntilDone();
 	(void)target_heading;
 }
 
@@ -123,8 +141,8 @@ struct Auton {
 
 // the first entry is selected by default
 const Auton autons[] = {
-	{"Left", left_autonomous},
 	{"Right", right_autonomous},
+	{"Left", left_autonomous},
 	{"None", no_autonomous},
 };
 constexpr int auton_count = sizeof(autons) / sizeof(autons[0]);
