@@ -12,13 +12,22 @@ constexpr bool CLAW_RAISED = true;
 // which grip piston state closes the claw; if the lift bumps up when the claw opens instead, flip this
 constexpr bool CLAW_CLOSED = false;
 
-// how long R1 waits after closing the claw before bumping the lift up, so the claw grips first
-constexpr uint32_t CLAW_BUMP_DELAY_MS = 200;
+// CLAW_BUMP_BACKUP_CM: after R1 closes the claw, backing the robot up this far bumps the lift up
+// lower it if the pin scrapes before the lift goes up, raise it if the lift goes up too soon
+constexpr double CLAW_BUMP_BACKUP_CM = 3;
+
+// bump_waiting: R1 closed the claw and the lift hasn't been bumped yet; bump_pose: where the robot is backing up from
+static bool bump_waiting = false;
+static lemlib::Pose bump_pose(0, 0, 0);
 
 void claw_set_closed(bool closed) {
 	// goes through claw_grip_extended so the R1 toggle in driver control picks up where auton left it
 	claw_grip_extended = closed ? CLAW_CLOSED : !CLAW_CLOSED;
 	claw_grip.set_value(claw_grip_extended);
+}
+
+bool claw_is_closed() {
+	return claw_grip_extended == CLAW_CLOSED;
 }
 
 void claw_set_raised(bool raised) {
@@ -30,16 +39,24 @@ void claw_update() {
 	if (master.get_digital_new_press(DIGITAL_R1)) {
 		claw_grip_extended = !claw_grip_extended;
 		claw_grip.set_value(claw_grip_extended);
-		// lift the claw pin off the ground once it's had CLAW_BUMP_DELAY_MS to grab; in its own task so driving keeps
-		// working meanwhile
-		if (claw_grip_extended == CLAW_CLOSED) {
-			pros::Task bump_task([] {
-				pros::delay(CLAW_BUMP_DELAY_MS);
-				// skip it if the claw was opened again during the wait
-				if (claw_grip_extended == CLAW_CLOSED) {
-					lift_bump();
-				}
-			});
+		// opening it again calls off the bump
+		bump_waiting = claw_is_closed();
+		bump_pose = chassis.getPose();
+	}
+
+	// B opening the claw calls it off too
+	if (!claw_is_closed()) {
+		bump_waiting = false;
+	}
+	// lift the claw pin off the ground once the robot backs away with it
+	if (bump_waiting) {
+		double back_cm = backed_up_cm(bump_pose);
+		if (back_cm >= CLAW_BUMP_BACKUP_CM) {
+			bump_waiting = false;
+			lift_bump();
+		} else if (back_cm < 0) {
+			// still rolling forward, so measure the backing up from here
+			bump_pose = chassis.getPose();
 		}
 	}
 

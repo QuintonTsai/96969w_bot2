@@ -6,8 +6,8 @@
 
 void auton_start() {
 	chassis.setPose(0, 0, 0);
-	left_mg.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-	right_mg.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+	left_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
+	right_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
 	// the lift starts every match all the way down, so this corrects a zero taken with it raised
 	lift_zero();
 	// every auton starts with the claw closed; claw_set_closed also tells the R1 toggle, so driver control stays in sync
@@ -26,7 +26,13 @@ lemlib::Pose relativePose(float heading_deg, float forward_cm, float right_cm, f
 	                    heading_deg + turn_deg);
 }
 
-void driveRelative(float x_cm, float y_cm, float heading_deg, int timeout, float max_speed, float min_speed) {
+void driveRelative(float heading_deg, float distance_cm, int timeout, float max_speed, float min_speed) {
+	lemlib::Pose target = relativePose(heading_deg, distance_cm, 0, 0);
+	chassis.moveToPose(target.x, target.y, heading_deg, timeout,
+	                   {.forwards = distance_cm >= 0, .lead = 0, .maxSpeed = max_speed, .minSpeed = min_speed});
+}
+
+void driveToPose(float x_cm, float y_cm, float heading_deg, int timeout, float max_speed, float min_speed) {
 	// LemLib works in inches
 	float x = x_cm / 2.54f;
 	float y = y_cm / 2.54f;
@@ -36,13 +42,6 @@ void driveRelative(float x_cm, float y_cm, float heading_deg, int timeout, float
 	bool forwards = (x - pose.x) * std::sin(heading_rad) + (y - pose.y) * std::cos(heading_rad) >= 0;
 	chassis.moveToPose(x, y, heading_deg, timeout,
 	                   {.forwards = forwards, .lead = 0, .maxSpeed = max_speed, .minSpeed = min_speed});
-}
-
-// curveTo's straight parts: drive distance_cm straight along heading_deg from where the robot is (negative backs up)
-static void driveStraight(float heading_deg, float distance_cm, int timeout, float max_speed) {
-	lemlib::Pose target = relativePose(heading_deg, distance_cm, 0, 0);
-	chassis.moveToPose(target.x, target.y, heading_deg, timeout,
-	                   {.forwards = distance_cm >= 0, .lead = 0, .maxSpeed = max_speed, .minSpeed = 100});
 }
 
 // the heading the robot faces when it points at (x, y) inches from where it is now (its back, if !forwards)
@@ -182,12 +181,12 @@ void curveTo(float heading_deg, float forward_cm, float right_cm, int timeout, f
 	// v: +1 drives the straight parts forward, -1 backward
 	float v = forwards ? 1 : -1;
 	if (straight_before > 0.5) {
-		driveStraight(start_heading, v * straight_before, straight_time(straight_before), max_speed);
+		driveRelative(start_heading, v * straight_before, straight_time(straight_before), max_speed);
 		chassis.waitUntilDone();
 	}
 	arcTurn(heading_deg, radius, time_left(), forwards, max_speed);
 	if (straight_after > 0.5) {
-		driveStraight(heading_deg, v * straight_after, straight_time(straight_after), max_speed);
+		driveRelative(heading_deg, v * straight_after, straight_time(straight_after), max_speed);
 		chassis.waitUntilDone();
 	}
 }

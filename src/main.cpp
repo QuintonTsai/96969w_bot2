@@ -1,4 +1,5 @@
 #include "main.h"
+#include "active.hpp"
 #include "autons.hpp"
 #include "claw.hpp"
 #include "lift.hpp"
@@ -12,6 +13,7 @@ void initialize() {
 	pros::lcd::initialize();
 	chassis.calibrate();
 	lift_init();
+	active_init();
 	// zero mechanism sensors here too, once at program start, so auton and driver control share a reference
 
 	// set up here rather than in competition_initialize so it also works without a field/competition switch
@@ -22,7 +24,7 @@ void initialize() {
 	pros::Task pose_display([]() {
 		while (true) {
 			lemlib::Pose pose = chassis.getPose();
-			// LemLib tracks in inches; shown in cm to match driveRelative / driveTo
+			// LemLib tracks in inches; shown in cm to match driveToPose / driveTo
 			pros::lcd::print(1, "X: %.1f cm", pose.x * 2.54);
 			pros::lcd::print(2, "Y: %.1f cm", pose.y * 2.54);
 			pros::lcd::print(3, "Theta: %.1f deg", pose.theta);
@@ -30,6 +32,11 @@ void initialize() {
 			pros::lcd::print(4, "Lift: %.1f deg", lift_position());
 			// raw drive sticks (left Y, right X); if they aren't 0 with the sticks let go, that's drift
 			pros::lcd::print(5, "Sticks: %d / %d", master.get_analog(ANALOG_LEFT_Y), master.get_analog(ANALOG_RIGHT_X));
+			// the color Y stops on (TARGET_COLOR in autons.cpp), then each color sensor (port 3, port 4): hue 0-360
+			// (red near 0/360, blue near 220) / proximity 0-255 (higher is closer)
+			pros::lcd::print(7, "%s  3: %.0f/%d  4: %.0f/%d", TARGET_COLOR == Color::RED ? "RED" : "BLUE",
+			                 color_sensor_3.get_hue(), color_sensor_3.get_proximity(), color_sensor_4.get_hue(),
+			                 color_sensor_4.get_proximity());
 			pros::delay(50);
 		}
 	});
@@ -53,11 +60,8 @@ void opcontrol() {
 	// LemLib motions run in their own task, so one still running when auton is cut off would keep
 	// driving the motors and fight the joysticks until it times out
 	chassis.cancelAllMotions();
-	left_mg.set_brake_mode(pros::E_MOTOR_BRAKE_BRAKE);
-	right_mg.set_brake_mode(pros::E_MOTOR_BRAKE_BRAKE);
-
-	// whether the active is spinning; LEFT toggles it
-	bool active_on = false;
+	left_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_BRAKE);
+	right_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_BRAKE);
 
 	while (true) {
 		// arcade: left stick forward/back, right stick turns
@@ -72,6 +76,7 @@ void opcontrol() {
 		// own file (like src/lift.cpp + include/lift.hpp) and call an update function from this loop
 		lift_update();
 		claw_update();
+		active_update();
 
 		// R2 held spins the intake, DOWN held reverses it, neither stops it
 		if (master.get_digital(DIGITAL_R2)) {
@@ -81,16 +86,6 @@ void opcontrol() {
 		}
 		else {
 			intake_motor.brake();
-		}
-
-		// tap LEFT to start the active, tap it again to stop it
-		if (master.get_digital_new_press(DIGITAL_LEFT)) {
-			active_on = !active_on;
-		}
-		if (active_on) {
-			active_motor.move(127);
-		} else {
-			active_motor.brake();
 		}
 
 

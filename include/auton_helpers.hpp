@@ -12,12 +12,17 @@ void auton_start();
 // early-exited motions leave the robot a few degrees off, so callers pass the heading it was aiming for
 lemlib::Pose relativePose(float heading_deg, float forward_cm, float right_cm, float turn_deg);
 
-// drive straight to the field spot (x_cm, y_cm), ending up facing heading_deg; same X / Y as the brain screen, with
-// (0, 0) where the robot was when auton_start() ran, +Y the way it was facing then and +X to its right
+// drive straight distance_cm along heading_deg from wherever the robot is now (negative backs up), ending facing
+// heading_deg; distances in cm. To back straight up from where the robot really is and the way it's really facing:
+// driveRelative(chassis.getPose().theta, -20, 500);
+// lower min_speed for a precise stop, keep it high to exit early at speed and flow into the next move
+void driveRelative(float heading_deg, float distance_cm, int timeout, float max_speed = 127, float min_speed = 100);
+
+// drive straight to the exact field spot (x_cm, y_cm), ending up facing heading_deg; same X / Y as the brain screen,
+// with (0, 0) where the robot was when auton_start() ran, +Y the way it was facing then and +X to its right
 // drives forward if the spot is ahead along heading_deg and backward if it's behind, so a backup is just a spot behind
 // lower min_speed for a precise stop, keep it high to exit early at speed and flow into the next move
-void driveRelative(float x_cm, float y_cm, float heading_deg, int timeout, float max_speed = 127,
-                   float min_speed = 100);
+void driveToPose(float x_cm, float y_cm, float heading_deg, int timeout, float max_speed = 127, float min_speed = 100);
 
 // LemLib moveToPoint to the field spot (x_cm, y_cm), the X / Y the brain screen shows; (0, 0) is where the robot was
 // when auton_start() ran, +Y is the way it was facing then and +X is to its right. It steers at the spot the whole way

@@ -33,10 +33,12 @@ void lift_bump();
 // place the pin in the claw on a stack: lowers the lift, opens the claw when the lift briefly gets stuck (the pin
 // landing on the stack), then keeps going to the bottom and zeroes it there like lift_home()
 // waits until it's done; returns true if the claw opened and the lift made it to the bottom, false if it timed out
-// (the lift never got stuck, so the claw stays closed) or was cancelled. B in driver control does the same up to
-// opening the claw, then raises the lift a little instead of going to the bottom
+// (the lift never got stuck, so the claw stays closed) or was cancelled
 bool lift_place_pin();
+// the same, but lowers with this motor power the whole way down (negative; the normal one uses -65 until the pin lands,
+// then -80). Closer to 0 lands softer, but too close and the bands stop the lift in mid-air and it drops the pin early
+bool lift_place_pin(int speed);
 
-// call every opcontrol loop: tap B to place the pin and raise the lift a little in the background (tap B again, L1 or L2 cancels it),
-// tap UP to lower the lift to the bottom, zero it, then raise it to LIFT_UP_BUTTON_HEIGHT (B, L1 or L2 cancels it), L2 drives the lift up until the up limit, L1 drives it down until the bottom limit switch (slowly past the down limit, in case the sensor was zeroed with the lift raised), neither (or both) holds it
+// call every opcontrol loop: tap B to let the lift coast down and open the claw once the stack stops it (tap B again, L1 or L2 stops it; if it reaches the bottom the claw stays closed and it goes to idle), then back the robot away to drop the lift to the bottom and raise it to idle like RIGHT does,
+// tap RIGHT to lower the lift to the bottom, zero it, then raise it to LIFT_UP_BUTTON_HEIGHT (B, L1 or L2 cancels it), L2 drives the lift up until the up limit, L1 drives it down until the bottom limit switch (slowly past the down limit, in case the sensor was zeroed with the lift raised), neither (or both) holds it
 void lift_update();

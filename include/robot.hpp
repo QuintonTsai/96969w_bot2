@@ -21,8 +21,13 @@ extern pros::MotorGroup lift_mg;
 extern pros::Rotation lift_rotation;
 extern pros::adi::DigitalIn lift_limit;
 extern pros::Motor intake_motor;
-extern pros::Motor active_motor;
+extern pros::MotorGroup active_mg;
+extern pros::Optical color_sensor_3;
+extern pros::Optical color_sensor_4;
 extern pros::adi::DigitalOut claw_grip;
 extern pros::adi::DigitalOut claw_raise;
 
 extern lemlib::Chassis chassis;
+
+// how far the robot has backed up since it was at from, in cm, along the way it was facing then (negative is ahead)
+double backed_up_cm(lemlib::Pose from);

@@ -1,4 +1,5 @@
 #include "robot.hpp"
+#include <cmath>
 
 // TODO new bot: every port, cartridge and measurement below was copied from the old bot; check each one
 
@@ -20,9 +21,15 @@ pros::Rotation lift_rotation(-5);
 // if R2 spins the intake the wrong way, make the port negative (-15)
 pros::Motor intake_motor(-13, pros::v5::MotorGears::green);
 
-// the active; if LEFT spins it the wrong way, make the port negative (-2)
-// TODO cartridge: green (200 rpm) assumed, change to red/blue if that's what's in it
-pros::Motor active_motor(-2, pros::v5::MotorGears::green);
+// the active rollers: port 2 and port 6, which spins the opposite way, so one is reversed. If LEFT spins them the
+// wrong way, flip both signs ({2, -6}); if the two fight each other, flip just port 6's
+// TODO cartridge: green (200 rpm) assumed for both, change to red/blue if that's what's in them
+pros::MotorGroup active_mg({-2, 6}, pros::v5::MotorGears::green);
+
+// color sensors (V5 Optical Sensors) on ports 3 and 4, used by Y and active_color() to stop the active rollers on red or
+// blue (src/active.cpp); either one seeing the color counts. Their hue and proximity show on brain screen line 7
+pros::Optical color_sensor_3(3);
+pros::Optical color_sensor_4(4);
 
 // claw pistons on the brain's 3-wire (ADI) ports
 pros::adi::DigitalOut claw_grip('A');  // opens/closes the claw
@@ -48,10 +55,13 @@ pros::Rotation horizontal_rotation(15); // sideways tracking wheel
 lemlib::TrackingWheel vertical_tracking_wheel(&vertical_rotation, 2.25, -3.5); // 3.5" left of center
 lemlib::TrackingWheel horizontal_tracking_wheel(&horizontal_rotation, 2.25, 0.2); // 0.2" in front of center (measured 3.25, but spin tests say 0.2)
 
-lemlib::OdomSensors sensors(&vertical_tracking_wheel,   // vertical tracking wheel
-                            nullptr,                    // no second vertical tracking wheel
-                            &horizontal_tracking_wheel, // horizontal tracking wheel
-                            nullptr,                    // no second horizontal tracking wheel
+// tracking wheels off for now: with nullptr LemLib works out X/Y from the drive motors (and the heading from the IMU), so
+// it depends on the wheel size and rpm in drivetrain above, and can't see wheel slip or being pushed sideways
+// to turn them back on, swap in the commented-out values
+lemlib::OdomSensors sensors(nullptr, // &vertical_tracking_wheel,   // vertical tracking wheel
+                            nullptr, // no second vertical tracking wheel
+                            nullptr, // &horizontal_tracking_wheel, // horizontal tracking wheel
+                            nullptr, // no second horizontal tracking wheel
                             &imu);
 
 // TODO retune: these were tuned on the old bot; they're a starting point, not right for a new one
@@ -88,3 +98,10 @@ lemlib::ExpoDriveCurve steer_curve(3,      // joystick deadband out of 127
                                    1.019); // expo curve gain
 
 lemlib::Chassis chassis(drivetrain, lateral_controller, angular_controller, sensors, &throttle_curve, &steer_curve);
+
+double backed_up_cm(lemlib::Pose from) {
+	lemlib::Pose pose = chassis.getPose();
+	float heading_rad = lemlib::degToRad(from.theta);
+	// LemLib works in inches
+	return -2.54 * ((pose.x - from.x) * std::sin(heading_rad) + (pose.y - from.y) * std::cos(heading_rad));
+}
