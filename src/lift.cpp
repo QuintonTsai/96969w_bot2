@@ -61,14 +61,22 @@ constexpr uint32_t LIFT_SOFT_STOP_MS = 150;
 // raise it if the pin still scrapes, lower it if the lift goes up more than it needs to
 constexpr double LIFT_BUMP_HEIGHT = 25;
 
-// LIFT_UP_BUTTON_HEIGHT: the idle height; a tap of RIGHT, or backing away after B places a pin, lowers the lift to the limit
+// LIFT_RIGHT_HEIGHT: the idle height; a tap of RIGHT, or backing away after B places a pin, lowers the lift to the limit
 // switch, zeroes it there (like lift_home()), then raises it to this height and holds it
-constexpr double LIFT_UP_BUTTON_HEIGHT = 2;
-// LIFT_UP_BUTTON_SPEED: the most power RIGHT raises with (it still slows down near LIFT_UP_BUTTON_HEIGHT)
-constexpr int LIFT_UP_BUTTON_SPEED = 60;
-// LIFT_UP_BUTTON_DOWN_SPEED: motor power RIGHT lowers to the switch with (lift_home() in auton uses LIFT_HOME_SPEED);
-// less negative is slower, but it has to beat the bands or it times out without reaching the switch
-constexpr int LIFT_UP_BUTTON_DOWN_SPEED = -50;
+constexpr double LIFT_RIGHT_HEIGHT = 8.5; //8.5
+// LIFT_UP_HEIGHT: UP does the same as RIGHT, but raises to this height instead
+constexpr double LIFT_UP_HEIGHT = 9;
+// LIFT_MACRO_SPEED: the most power RIGHT, UP and Y raise with (it still slows down near the height)
+constexpr int LIFT_MACRO_SPEED = 60;
+// LIFT_MACRO_DOWN_SPEED: motor power RIGHT, UP and Y lower to the switch with (lift_home() in auton uses
+// LIFT_HOME_SPEED); less negative is slower, but it has to beat the bands or it times out without reaching the switch
+constexpr int LIFT_MACRO_DOWN_SPEED = -50;
+// LIFT_Y_HEIGHT: Y does the same as RIGHT (lower to the switch, zero, pause, raise at LIFT_MACRO_SPEED), but raises
+// to this height instead; Y also toggles the active rollers, like LEFT (src/active.cpp)
+constexpr double LIFT_Y_HEIGHT = 55;
+// LIFT_Y_NEAR: if the lift is already within this many degrees of LIFT_Y_HEIGHT, Y leaves the lift alone and only
+// toggles the rollers; raise it if Y still resets the lift when it's close enough, lower it if Y skips when it shouldn't
+constexpr double LIFT_Y_NEAR = 5;
 
 // LIFT_IDLE_BACKUP_CM: after B places a pin, backing the robot up this far drops the lift to the bottom, then raises it to idle
 // raise it if the claw hits the stack on the way down, lower it if the lift waits too long to drop
@@ -429,17 +437,27 @@ void lift_update() {
 	bool press = backed_away || missed_stack;
 
 	// tap RIGHT, or back away after placing, to lower the lift to the bottom, zero it there, then raise it to
-	// LIFT_UP_BUTTON_HEIGHT and hold it. It runs in its own task, and B, L1 or L2 cancels it
-	if (master.get_digital_new_press(DIGITAL_RIGHT) || press) {
+	// LIFT_RIGHT_HEIGHT and hold it; UP does the same but raises to LIFT_UP_HEIGHT, and Y to LIFT_Y_HEIGHT. It runs in
+	// its own task, and B, L1 or L2 cancels it
+	bool right_pressed = master.get_digital_new_press(DIGITAL_RIGHT);
+	bool up_pressed = master.get_digital_new_press(DIGITAL_UP);
+	bool y_pressed = master.get_digital_new_press(DIGITAL_Y);
+	// the lift is already about at Y's height: leave it there (active.cpp still toggles the rollers on Y)
+	if (y_pressed && std::fabs(pos - LIFT_Y_HEIGHT) <= LIFT_Y_NEAR) {
+		y_pressed = false;
+	}
+	if (right_pressed || up_pressed || y_pressed || press) {
+		// if more than one is tapped together, Y wins, then UP
+		double height = y_pressed ? LIFT_Y_HEIGHT : up_pressed ? LIFT_UP_HEIGHT : LIFT_RIGHT_HEIGHT;
 		// set here so the lines below leave the lift alone from this loop on
 		placing = true;
 		b_coasting = false;
 		placed = false;
 		going_to = false;
-		pros::Task up_task([press] {
+		pros::Task up_task([press, height] {
 			lift_cancel = false;
-			bool found_bottom = home(LIFT_UP_BUTTON_DOWN_SPEED, press ? LIFT_IDLE_PRESS_MS : 0);
-			// RIGHT: a short pause on the bottom before raising; still counts as running, so B, L1 or L2 can cancel the raise
+			bool found_bottom = home(LIFT_MACRO_DOWN_SPEED, press ? LIFT_IDLE_PRESS_MS : 0);
+			// RIGHT / UP / Y: a short pause on the bottom before raising; still counts as running, so B, L1 or L2 can cancel the raise
 			if (found_bottom && !press) {
 				pros::delay(300);
 			}
@@ -449,7 +467,7 @@ void lift_update() {
 			placing = false;
 			// if it timed out or was cancelled the zero wasn't reset, so don't trust it to raise to the right height
 			if (raise) {
-				lift_go_to(LIFT_UP_BUTTON_HEIGHT, LIFT_UP_BUTTON_SPEED);
+				lift_go_to(height, LIFT_MACRO_SPEED);
 			}
 		});
 		return;

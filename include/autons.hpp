@@ -11,5 +11,5 @@ void run_selected_auton();
 
 // red or blue, for TARGET_COLOR
 enum class Color { RED, BLUE };
-// the color Y stops the active rollers on (src/active.cpp); set at the top of autons.cpp
+// the color active_color() stops the active rollers on (src/active.cpp); set at the top of autons.cpp
 extern const Color TARGET_COLOR;

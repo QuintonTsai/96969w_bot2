@@ -32,7 +32,7 @@ void initialize() {
 			pros::lcd::print(4, "Lift: %.1f deg", lift_position());
 			// raw drive sticks (left Y, right X); if they aren't 0 with the sticks let go, that's drift
 			pros::lcd::print(5, "Sticks: %d / %d", master.get_analog(ANALOG_LEFT_Y), master.get_analog(ANALOG_RIGHT_X));
-			// the color Y stops on (TARGET_COLOR in autons.cpp), then each color sensor (port 3, port 4): hue 0-360
+			// the color active_color() stops on (TARGET_COLOR in autons.cpp), then each color sensor (port 3, port 4): hue 0-360
 			// (red near 0/360, blue near 220) / proximity 0-255 (higher is closer)
 			pros::lcd::print(7, "%s  3: %.0f/%d  4: %.0f/%d", TARGET_COLOR == Color::RED ? "RED" : "BLUE",
 			                 color_sensor_3.get_hue(), color_sensor_3.get_proximity(), color_sensor_4.get_hue(),

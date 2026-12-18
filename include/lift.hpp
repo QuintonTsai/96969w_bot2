@@ -40,5 +40,5 @@ bool lift_place_pin();
 bool lift_place_pin(int speed);
 
 // call every opcontrol loop: tap B to let the lift coast down and open the claw once the stack stops it (tap B again, L1 or L2 stops it; if it reaches the bottom the claw stays closed and it goes to idle), then back the robot away to drop the lift to the bottom and raise it to idle like RIGHT does,
-// tap RIGHT to lower the lift to the bottom, zero it, then raise it to LIFT_UP_BUTTON_HEIGHT (B, L1 or L2 cancels it), L2 drives the lift up until the up limit, L1 drives it down until the bottom limit switch (slowly past the down limit, in case the sensor was zeroed with the lift raised), neither (or both) holds it
+// tap RIGHT to lower the lift to the bottom, zero it, then raise it to LIFT_RIGHT_HEIGHT (B, L1 or L2 cancels it), UP does the same but raises to LIFT_UP_HEIGHT, Y does the same but raises to LIFT_Y_HEIGHT and also toggles the active rollers (if the lift is already within LIFT_Y_NEAR of LIFT_Y_HEIGHT, Y only toggles the rollers), L2 drives the lift up until the up limit, L1 drives it down until the bottom limit switch (slowly past the down limit, in case the sensor was zeroed with the lift raised), neither (or both) holds it
 void lift_update();

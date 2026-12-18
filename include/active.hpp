@@ -15,9 +15,9 @@ void active_run(int rpm);
 void active_stop();
 
 // for auton: spin the rollers until the color sensor sees TARGET_COLOR (set in autons.cpp), then stop them; waits until
-// then, at most timeout ms. Spins at ACTIVE_SEEK_RPM, like Y. Returns true if it saw the color, false if it timed out
+// then, at most timeout ms. Spins at ACTIVE_SEEK_RPM. Returns true if it saw the color, false if it timed out
 bool active_color(uint32_t timeout);
 
-// call every opcontrol loop: tap LEFT to start / stop the rollers; tap Y to spin them until the color sensor sees the
-// color set by TARGET_COLOR in autons.cpp, then stop. Y or LEFT again stops it early, and it gives up after ACTIVE_SEEK_TIMEOUT_MS
+// call every opcontrol loop: tap LEFT or Y to start / stop the rollers (at ACTIVE_RPM, 50% speed); Y also runs the
+// lift macro in lift.cpp
 void active_update();

@@ -26,7 +26,7 @@ pros::Motor intake_motor(-13, pros::v5::MotorGears::green);
 // TODO cartridge: green (200 rpm) assumed for both, change to red/blue if that's what's in them
 pros::MotorGroup active_mg({-2, 6}, pros::v5::MotorGears::green);
 
-// color sensors (V5 Optical Sensors) on ports 3 and 4, used by Y and active_color() to stop the active rollers on red or
+// color sensors (V5 Optical Sensors) on ports 3 and 4, used by active_color() (auton) to stop the active rollers on red or
 // blue (src/active.cpp); either one seeing the color counts. Their hue and proximity show on brain screen line 7
 pros::Optical color_sensor_3(3);
 pros::Optical color_sensor_4(4);
