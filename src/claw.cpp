@@ -34,6 +34,26 @@ void claw_set_raised(bool raised) {
 	claw_raise.set_value(raised ? CLAW_RAISED : !CLAW_RAISED);
 }
 
+// CLAW_PIN_MIN_MM / CLAW_PIN_MAX_MM: the distance sensor reading (mm, brain screen line 4) that means a pin is in the
+// claw; measured 35-46. If the claw closes before the pin is all the way in, lower the max; if it misses pins, widen it
+constexpr int CLAW_PIN_MIN_MM = 35;
+constexpr int CLAW_PIN_MAX_MM = 46;
+
+bool claw_grab_pin(uint32_t timeout) {
+	uint32_t start = pros::millis();
+	bool found = false;
+	while (pros::millis() - start < timeout) {
+		int mm = claw_distance.get();
+		if (mm >= CLAW_PIN_MIN_MM && mm <= CLAW_PIN_MAX_MM) {
+			found = true;
+			break;
+		}
+		pros::delay(10);
+	}
+	claw_set_closed(true);
+	return found;
+}
+
 void claw_update() {
 	// get_digital_new_press is true only on the loop the button goes down, so holding it doesn't keep toggling
 	if (master.get_digital_new_press(DIGITAL_R1)) {

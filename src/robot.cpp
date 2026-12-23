@@ -31,6 +31,10 @@ pros::MotorGroup active_mg({-2, 6}, pros::v5::MotorGears::green);
 pros::Optical color_sensor_3(3);
 pros::Optical color_sensor_4(4);
 
+// distance sensor (V5 Distance Sensor) on port 7, looking into the claw: claw_grab_pin() (auton, src/claw.cpp) closes the
+// claw once it reads a pin there. Its reading (mm) shows on brain screen line 4
+pros::Distance claw_distance(7);
+
 // claw pistons on the brain's 3-wire (ADI) ports
 pros::adi::DigitalOut claw_grip('A');  // opens/closes the claw
 pros::adi::DigitalOut claw_raise('B'); // raises/lowers the claw

@@ -62,3 +62,9 @@ void arcTurn(float heading_deg, float radius_cm, int timeout, bool forwards = tr
 // reached that way, it shows a message on brain screen line 6 and doesn't move
 // waits until it's done, so no chassis.waitUntilDone() is needed after it; timeout covers the whole thing
 void curveTo(float heading_deg, float forward_cm, float right_cm, int timeout, float max_speed = 100);
+
+// chassis.waitUntil() in cm: wait until the motion that's running has driven distance_cm (counted from where it
+// started, forward or backward alike), or until it ends, whichever comes first; then the next line runs while the
+// robot keeps driving. Only for drives; for turns and swings use chassis.waitUntil(degrees)
+// e.g. close the claw 76 cm into a drive: driveTo(48, 113, 1000); waitUntilCm(76); claw_set_closed(true);
+void waitUntilCm(float distance_cm);

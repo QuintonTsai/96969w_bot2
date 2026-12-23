@@ -28,8 +28,9 @@ void initialize() {
 			pros::lcd::print(1, "X: %.1f cm", pose.x * 2.54);
 			pros::lcd::print(2, "Y: %.1f cm", pose.y * 2.54);
 			pros::lcd::print(3, "Theta: %.1f deg", pose.theta);
-			// lift rotation sensor, in degrees from the bottom; up should be positive
-			pros::lcd::print(4, "Lift: %.1f deg", lift_position());
+			// lift rotation sensor, in degrees from the bottom; up should be positive; then the claw distance sensor
+			// (port 7), in mm: a pin in the claw reads CLAW_PIN_MIN_MM-CLAW_PIN_MAX_MM (src/claw.cpp), 9999 is nothing seen
+			pros::lcd::print(4, "Lift: %.1f deg  Claw: %d mm", lift_position(), claw_distance.get());
 			// raw drive sticks (left Y, right X); if they aren't 0 with the sticks let go, that's drift
 			pros::lcd::print(5, "Sticks: %d / %d", master.get_analog(ANALOG_LEFT_Y), master.get_analog(ANALOG_RIGHT_X));
 			// the color active_color() stops on (TARGET_COLOR in autons.cpp), then each color sensor (port 3, port 4): hue 0-360
@@ -60,6 +61,8 @@ void opcontrol() {
 	// LemLib motions run in their own task, so one still running when auton is cut off would keep
 	// driving the motors and fight the joysticks until it times out
 	chassis.cancelAllMotions();
+	// the same for the lift: if auton was cut off partway through lift_place_pin(), the lift buttons would stay dead
+	lift_driver_start();
 	left_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_BRAKE);
 	right_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_BRAKE);
 

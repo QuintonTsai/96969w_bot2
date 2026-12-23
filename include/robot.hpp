@@ -24,6 +24,7 @@ extern pros::Motor intake_motor;
 extern pros::MotorGroup active_mg;
 extern pros::Optical color_sensor_3;
 extern pros::Optical color_sensor_4;
+extern pros::Distance claw_distance;
 extern pros::adi::DigitalOut claw_grip;
 extern pros::adi::DigitalOut claw_raise;
 

@@ -190,3 +190,8 @@ void curveTo(float heading_deg, float forward_cm, float right_cm, int timeout, f
 		chassis.waitUntilDone();
 	}
 }
+
+void waitUntilCm(float distance_cm) {
+	// LemLib works in inches
+	chassis.waitUntil(distance_cm / 2.54f);
+}

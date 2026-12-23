@@ -8,10 +8,10 @@
 #include <cstring>
 
 // the auton that runs: "Left", "Right", "Skills" or "None" (a name from the `autons` list below); shown on brain screen line 0
-const char* const STARTING_AUTON = "Skills";
+const char* const STARTING_AUTON = "Left";
 
 // the color active_color() stops the active rollers on: Color::RED or Color::BLUE
-const Color TARGET_COLOR = Color::RED;
+const Color TARGET_COLOR = Color::BLUE;
 
 // ---------------------------------------------------------------------------------------------------
 // routines
@@ -24,36 +24,60 @@ void right_autonomous() {
 	auton_start();
 	float target_heading = 0;
 	claw_set_raised(true);
-	// waits up to 500 ms to get up there, since lift_home would cancel it
-	lift_move_by(15, 500);
-	lift_home();
-	target_heading = driveTo(-31, 40.8, 1200);
-	lift_move_by(10, 0, 20);
+
+	driveToPose(0, 2, 0, 400);
+	lift_move_by(48, 600);
+	active_mg.move_relative(950, 200);
+	pros::delay(400);
+	lift_move_by(-20);
+	driveToPose(0, 37, 0, 500);
 	chassis.waitUntilDone();
-	lift_place_pin();
-	pros::delay(200);
+	target_heading = -90;
+	chassis.turnToHeading(target_heading, 500);
+	chassis.waitUntilDone();
+	driveToPose(-29, 41, target_heading, 500);
+	chassis.waitUntilDone();
+	pros::delay(300);
+	lift_place_pin(-30);
+	pros::delay(100);
 	// back straight up from where the robot really is and the way it's really facing, so it doesn't steer
-	driveRelative(chassis.getPose().theta, -18, 500);
+	driveRelative(chassis.getPose().theta, -20, 500);
 	target_heading -= 45;
 	chassis.turnToHeading(target_heading, 650);
-	lift_move_by(2);
+	lift_move_by(1.5);
 	// driveTo works out its heading from where the robot is when it's called, so let the turn finish first
 	chassis.waitUntilDone();
-	target_heading = driveTo(-51, -3, 1200);
+	target_heading = driveTo(-55, -10, 1200);
 	chassis.waitUntilDone();
 	claw_set_closed(true);
 	pros::delay(100);
-	lift_move_by(60, 400);
+	lift_move_by(65, 400);
 	target_heading = -40;
 	chassis.swingToHeading(target_heading, lemlib::DriveSide::LEFT, 850);
-	target_heading = driveTo(-41, 41, 1200);
+	target_heading = driveTo(-42, 40, 1200);
 	chassis.waitUntilDone();
-	lift_place_pin();
+	lift_place_pin(-20);
 	pros::delay(100);
-	target_heading -= 255;
-	chassis.swingToHeading(target_heading, lemlib::DriveSide::RIGHT, 1200);
+	target_heading = driveTo(37, 45, 1200, false);
 	chassis.waitUntilDone();
-	driveToPose(65, 0, target_heading, 1500);
+	target_heading = chassis.getPose().theta - 135;
+	chassis.turnToHeading(target_heading, 400);
+	target_heading = driveTo(85, -50, 650);
+	chassis.waitUntilDone();
+	claw_set_closed(true);
+	pros::delay(100);
+	target_heading = chassis.getPose().theta - 10;
+	chassis.turnToHeading(target_heading, 200);
+	lift_move_by(60, 400);
+	chassis.waitUntilDone();
+	target_heading = chassis.getPose().theta - 103;
+	chassis.swingToHeading(target_heading, lemlib::DriveSide::RIGHT, 850);
+	chassis.waitUntilDone();
+	driveRelative(chassis.getPose().theta, 19, 500);
+	chassis.waitUntilDone();
+	lift_place_pin(-20);
+
+	(void)target_heading;
 }
 
 void left_autonomous() {
@@ -117,7 +141,7 @@ void left_autonomous() {
 	target_heading = 90;
 	chassis.turnToHeading(target_heading, 500);
 	chassis.waitUntilDone();
-	driveToPose(29, 45, target_heading, 500);
+	driveToPose(29, 42, target_heading, 500);
 	chassis.waitUntilDone();
 	pros::delay(300);
 	lift_place_pin(-30);
@@ -126,34 +150,39 @@ void left_autonomous() {
 	driveRelative(chassis.getPose().theta, -20, 500);
 	target_heading += 45;
 	chassis.turnToHeading(target_heading, 650);
-	lift_move_by(1.5);
+	lift_move_by(2);
 	// driveTo works out its heading from where the robot is when it's called, so let the swing finish first
 	chassis.waitUntilDone();
-	target_heading = driveTo(49, -5, 1200); //47 -17
+	target_heading = driveTo(50, -9, 1200); //47 -17
 	chassis.waitUntilDone();
 	claw_set_closed(true);
 	pros::delay(100);
 	lift_move_by(65, 400);
-	target_heading = 40;
+	target_heading = 37;
 	chassis.swingToHeading(target_heading, lemlib::DriveSide::RIGHT, 850);
 	target_heading = driveTo(42, 40, 1200); // 41 41
 	chassis.waitUntilDone();
 	lift_place_pin(-20);
 	pros::delay(100);
-	target_heading = driveTo(-37, 45, 1200, false);
+	target_heading = driveTo(-35, 45, 1200, false); // x -37
 	chassis.waitUntilDone();
-	target_heading = chassis.getPose().theta + 135;
-	chassis.turnToHeading(target_heading, 400);
-	target_heading = driveTo(-75, -50, 625);
+	target_heading = chassis.getPose().theta + 120;
+	chassis.turnToHeading(target_heading, 500);
+	pros::delay(200);
+	target_heading = driveTo(-76, -18, 1000);
 	chassis.waitUntilDone();
+	pros::delay(200);
 	claw_set_closed(true);
 	pros::delay(100);
-	target_heading = chassis.getPose().theta + 10;
-	chassis.turnToHeading(target_heading, 200);
+	target_heading = chassis.getPose().theta + 15;
+	chassis.turnToHeading(target_heading, 300);
 	lift_move_by(60, 400);
 	chassis.waitUntilDone();
-	target_heading = chassis.getPose().theta + 103;
-	chassis.swingToHeading(target_heading, lemlib::DriveSide::LEFT, 850);
+	target_heading = chassis.getPose().theta + 115;
+	// forced clockwise: with LEFT locked that drives the right side backward; left on AUTO it would take the short way
+	// (165 counterclockwise) and drive forward instead
+	chassis.swingToHeading(target_heading, lemlib::DriveSide::LEFT, 850,
+	                       {.direction = lemlib::AngularDirection::CW_CLOCKWISE});
 	chassis.waitUntilDone();
 	driveRelative(chassis.getPose().theta, 19, 500);
 	chassis.waitUntilDone();
@@ -169,7 +198,7 @@ void left_autonomous() {
 // "Left" or "Right" for matches
 void skills_autonomous() {
 	auton_start();
-	float target_heading = chassis.getPose().theta;
+	float target_heading = 0;
 	claw_set_raised(true);
 
 	driveToPose(0, 2, 0, 400);
@@ -192,34 +221,35 @@ void skills_autonomous() {
 	driveRelative(chassis.getPose().theta, -20, 500);
 	target_heading += 45;
 	chassis.turnToHeading(target_heading, 650);
-	lift_move_by(1.5);
+	lift_move_by(2);
 	// driveTo works out its heading from where the robot is when it's called, so let the swing finish first
 	chassis.waitUntilDone();
 	target_heading = driveTo(49, -5, 1200); //47 -17
 	chassis.waitUntilDone();
 	claw_set_closed(true);
 	pros::delay(100);
-	lift_move_by(65, 400);
+	lift_move_by(60);
 	target_heading = 40;
 	chassis.swingToHeading(target_heading, lemlib::DriveSide::RIGHT, 850);
 	target_heading = driveTo(42, 40, 1200); // 41 41
 	chassis.waitUntilDone();
 	lift_place_pin(-20);
 	pros::delay(100);
-	target_heading = driveTo(-36, 45, 1200, false);
+	driveRelative(chassis.getPose().theta, -10, 400);
 	chassis.waitUntilDone();
-	target_heading = chassis.getPose().theta + 130;
+	target_heading = -20;
 	chassis.turnToHeading(target_heading, 400);
-	target_heading = driveTo(-75, -50, 725);
 	chassis.waitUntilDone();
-	claw_set_closed(true);
-	pros::delay(100);
-	lift_move_by(60, 400);
+	// max speed 80 (of 127), so the distance sensor catches the pin at the same spot every run
+	target_heading = driveTo(50, 110, 1500, true, 80);
+	claw_grab_pin(1500);
+	// give the claw time to close on the pin, then raise the lift 20 while the drive keeps going (doesn't wait)
+	pros::delay(150);
+	lift_move_by(20);
 	chassis.waitUntilDone();
-	driveRelative(chassis.getPose().theta, -90, 800);
-	chassis.waitUntilDone();
-	target_heading = chassis.getPose().theta - 90;
-	chassis.turnToHeading(target_heading, 600);
+	target_heading = 180;
+	chassis.turnToHeading(target_heading, 500);
+
 
 	// moves go here
 

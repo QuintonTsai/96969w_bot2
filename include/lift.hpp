@@ -8,6 +8,10 @@
 // the lift must be all the way down when the program starts
 void lift_init();
 
+// call at the start of opcontrol(): if auton was cut off partway through lift_place_pin() (or a lift_move_by() was still
+// going), its leftover state would keep lift_update() from ever driving the lift; this clears it and holds the lift
+void lift_driver_start();
+
 // where the lift is, in rotation sensor degrees from the bottom (the top is about 145)
 double lift_position();
 

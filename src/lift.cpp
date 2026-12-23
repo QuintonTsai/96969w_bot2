@@ -76,7 +76,7 @@ constexpr int LIFT_MACRO_DOWN_SPEED = -50;
 constexpr double LIFT_Y_HEIGHT = 55;
 // LIFT_Y_NEAR: if the lift is already within this many degrees of LIFT_Y_HEIGHT, Y leaves the lift alone and only
 // toggles the rollers; raise it if Y still resets the lift when it's close enough, lower it if Y skips when it shouldn't
-constexpr double LIFT_Y_NEAR = 5;
+constexpr double LIFT_Y_NEAR = 8;
 
 // LIFT_IDLE_BACKUP_CM: after B places a pin, backing the robot up this far drops the lift to the bottom, then raises it to idle
 // raise it if the claw hits the stack on the way down, lower it if the lift waits too long to drop
@@ -234,6 +234,15 @@ void lift_init() {
 	lift_mg.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
 	lift_zero();
 	pros::Task go_to(goto_task);
+}
+
+void lift_driver_start() {
+	placing = false;
+	lift_cancel = false;
+	b_placing = false;
+	place_push = false;
+	going_to = false;
+	lift_hold();
 }
 
 void lift_zero() {
